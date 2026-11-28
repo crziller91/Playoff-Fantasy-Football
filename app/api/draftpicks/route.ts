@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requirePermission } from "@/lib/apiAuth";
 import prisma from "../../../lib/prisma";
 import { DraftPickWithRelations, DraftPickRequest, DraftPicks, Team } from "../../types";
 import { DraftManager } from "../../domain/DraftManager";
@@ -45,6 +46,9 @@ export async function GET(): Promise<NextResponse> {
 // POST handler: Saves or deletes a draft pick based on the request payload
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
+    const denied = await requirePermission("admin");
+    if (denied) return denied;
+
     console.log("API POST /draftpicks: Processing draft pick save request");
 
     const data: DraftPickRequest = await request.json();
@@ -125,6 +129,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 // DELETE handler in app/api/draftpicks/route.ts
 export async function DELETE(): Promise<NextResponse> {
   try {
+    const denied = await requirePermission("admin");
+    if (denied) return denied;
+
     console.log("API DELETE /draftpicks: Resetting all draft picks and player scores");
 
     // Start a transaction to delete draft picks, reset team budgets, and clear player scores

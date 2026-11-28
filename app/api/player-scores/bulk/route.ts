@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requirePermission } from "@/lib/apiAuth";
 import prisma from "@/lib/prisma";
 
 // POST handler: Bulk update multiple player scores
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
+    const denied = await requirePermission("editScores");
+    if (denied) return denied;
+
     const data = await request.json();
     const { playerScores } = data;
 

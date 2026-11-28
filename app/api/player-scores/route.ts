@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requirePermission } from "@/lib/apiAuth";
 import prisma from "@/lib/prisma";
 import type { PlayerPosition } from "@/app/types";
 
@@ -57,6 +58,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 // POST handler: Creates or updates a player score
 export async function POST(request: NextRequest): Promise<NextResponse> {
     try {
+        const denied = await requirePermission("editScores");
+        if (denied) return denied;
+
         const data = await request.json();
         const { playerId, round, isDisabled, statusReason, score, scoreData, backupPlayerId, backupPlayerName } = data;
 

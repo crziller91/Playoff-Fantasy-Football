@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requirePermission } from "@/lib/apiAuth";
 
 declare global {
     var scoringRulesCache: Record<string, Record<string, number>> | null;
@@ -38,27 +37,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 // POST handler: Update scoring rules (admin only)
 export async function POST(request: NextRequest): Promise<NextResponse> {
     try {
-        const session = await getServerSession(authOptions);
-
-        // If not authenticated, return unauthorized
-        if (!session?.user?.id) {
-            return NextResponse.json(
-                { error: "Unauthorized" },
-                { status: 401 }
-            );
-        }
-
-        // Check if the current user is an admin
-        const adminPermission = await prisma.permission.findUnique({
-            where: { userId: session.user.id },
-        });
-
-        if (!adminPermission?.isAdmin) {
-            return NextResponse.json(
-                { error: "Forbidden: You don't have permission to update scoring rules" },
-                { status: 403 }
-            );
-        }
+        const denied = await requirePermission("admin");
+        if (denied) return denied;
 
         // Get the request body
         const scoringRules = await request.json();
