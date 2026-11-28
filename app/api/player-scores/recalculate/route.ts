@@ -1,34 +1,14 @@
 // File: app/api/player-scores/recalculate/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requirePermission } from "@/lib/apiAuth";
 import { calculatePlayerScore, parseNum } from "@/app/utils/scoreCalculator";
 
 // POST handler: Recalculate all player scores based on updated scoring rules
 export async function POST(request: NextRequest): Promise<NextResponse> {
     try {
-        const session = await getServerSession(authOptions);
-
-        // If not authenticated, return unauthorized
-        if (!session?.user?.id) {
-            return NextResponse.json(
-                { error: "Unauthorized" },
-                { status: 401 }
-            );
-        }
-
-        // Check if the current user has edit scores permission
-        const permission = await prisma.permission.findUnique({
-            where: { userId: session.user.id },
-        });
-
-        if (!permission?.editScores && !permission?.isAdmin) {
-            return NextResponse.json(
-                { error: "Forbidden: You don't have permission to recalculate scores" },
-                { status: 403 }
-            );
-        }
+        const denied = await requirePermission("editScores");
+        if (denied) return denied;
 
         // Optional: get position parameter to only recalculate for a specific position
         const { searchParams } = new URL(request.url);

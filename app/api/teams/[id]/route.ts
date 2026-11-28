@@ -1,23 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requirePermission } from "@/lib/apiAuth";
 
 // Centralized error messages for consistency
 const ERROR_MESSAGES = {
-    UNAUTHORIZED: "Unauthorized: You must be logged in to perform this action",
-    FORBIDDEN: "Forbidden: You don't have permission to perform this action",
     NOT_FOUND: "Team not found",
     DRAFT_FINISHED: "Cannot modify teams after the draft is finished",
-};
-
-// Check if the user is an admin
-const checkAdminPermission = async (userId: string) => {
-    const permission = await prisma.permission.findUnique({
-        where: { userId },
-    });
-
-    return permission?.isAdmin || false;
 };
 
 // Check if the draft is finished
@@ -32,24 +20,8 @@ export async function PUT(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const session = await getServerSession(authOptions);
-
-        // Check authentication
-        if (!session?.user?.id) {
-            return NextResponse.json(
-                { error: ERROR_MESSAGES.UNAUTHORIZED },
-                { status: 401 }
-            );
-        }
-
-        // Check admin permission
-        const isAdmin = await checkAdminPermission(session.user.id);
-        if (!isAdmin) {
-            return NextResponse.json(
-                { error: ERROR_MESSAGES.FORBIDDEN },
-                { status: 403 }
-            );
-        }
+        const denied = await requirePermission("admin");
+        if (denied) return denied;
 
         // Check if draft is finished
         const draftFinished = await isDraftFinished();
@@ -125,24 +97,8 @@ export async function DELETE(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const session = await getServerSession(authOptions);
-
-        // Check authentication
-        if (!session?.user?.id) {
-            return NextResponse.json(
-                { error: ERROR_MESSAGES.UNAUTHORIZED },
-                { status: 401 }
-            );
-        }
-
-        // Check admin permission
-        const isAdmin = await checkAdminPermission(session.user.id);
-        if (!isAdmin) {
-            return NextResponse.json(
-                { error: ERROR_MESSAGES.FORBIDDEN },
-                { status: 403 }
-            );
-        }
+        const denied = await requirePermission("admin");
+        if (denied) return denied;
 
         // Check if draft is finished
         const draftFinished = await isDraftFinished();

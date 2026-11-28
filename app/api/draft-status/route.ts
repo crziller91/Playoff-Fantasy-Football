@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requirePermission } from "@/lib/apiAuth";
 import prisma from '@/lib/prisma';
 
 export async function GET() {
@@ -13,6 +14,9 @@ export async function GET() {
 
 export async function POST(request: Request) {
     try {
+        const denied = await requirePermission("admin");
+        if (denied) return denied;
+
         const { isDraftFinished } = await request.json();
 
         // First, check if any draft status record exists
