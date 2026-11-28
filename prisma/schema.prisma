@@ -16,13 +16,24 @@ datasource db {
 }
 
 model Player {
-  id         Int      @id
-  name       String
-  position   String
-  teamName   String?
-  draftPicks DraftPick[]
+  id           Int       @id @default(autoincrement())
+  name         String
+  position     String    // "QB", "RB", "WR", "TE", "K", "DEF"
+  teamName     String?   // Full NFL team name, e.g. "Buffalo Bills"
+  // Fields populated by the daily Sleeper sync (POST /api/players/sync)
+  externalId   String?   @unique // Sleeper player_id (team abbreviation for DEF)
+  espnId       String?
+  team         String?   // NFL team abbreviation, e.g. "BUF"
+  status       String?   // Sleeper status, e.g. "Active", "Inactive"
+  injuryStatus String?   // e.g. "Questionable", "Out", "IR"
+  searchRank   Int?      // Sleeper search_rank (lower = more relevant)
+  isActive     Boolean   @default(true)
+  lastSyncedAt DateTime?
+  draftPicks   DraftPick[]
   // Add relation to PlayerScore
   playerScores PlayerScore[]
+
+  @@index([isActive, position])
 }
 
 model Team {

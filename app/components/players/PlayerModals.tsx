@@ -80,7 +80,6 @@ interface PlayerModalsProps {
         };
     };
     activeRound: string;
-    allPlayers: Player[];
 }
 
 /**
@@ -90,7 +89,6 @@ export default function PlayerModals({
     modalsState,
     modalsHandlers,
     activeRound,
-    allPlayers
 }: PlayerModalsProps) {
     const {
         scoreModal,
@@ -180,7 +178,6 @@ export default function PlayerModals({
                 isOpen={qbBackupModal.isOpen}
                 player={qbBackupModal.player}
                 round={activeRound}
-                allPlayers={allPlayers}
                 onClose={qbBackupModalHandlers.onClose}
                 onConfirm={qbBackupModalHandlers.onConfirm}
             />

@@ -10,6 +10,7 @@ import Link from "next/link";
 import ScoringRulesEditor from "@/app/components/admin/ScoringRulesEditor";
 import { useStore } from "@/app/stores/StoreContext";
 import GlobalBudgetSettings from "@/app/components/admin/GlobalBudgetSettings";
+import PlayerSyncPanel from "@/app/components/admin/PlayerSyncPanel";
 import { PermissionsProvider } from "@/app/contexts/PermissionsContext";
 
 // Force dynamic rendering - this page requires authentication and can't be statically generated
@@ -402,6 +403,9 @@ function AdminDashboardContent() {
                 isLoading={savingBudget}
                 draftFinished={draftFinished}
             />
+
+            {/* NFL player sync */}
+            <PlayerSyncPanel />
 
             {/* Teams management */}
             <div className="mb-8">

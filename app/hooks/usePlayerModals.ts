@@ -14,7 +14,6 @@ interface UsePlayerModalsProps {
     activeRound: string;
     deletePlayerScore?: (player: ExtendedPlayer, round: string) => Promise<boolean>;
     socket?: Socket | null; // Add socket as a parameter
-    allPlayers?: Player[]; // All players for QB backup selection
 }
 
 export function usePlayerModals({
@@ -23,7 +22,6 @@ export function usePlayerModals({
     activeRound,
     deletePlayerScore,
     socket, // Accept socket as a parameter
-    allPlayers = [] // All players for QB backup selection
 }: UsePlayerModalsProps) {
     // Get permissions
     const { canEditScores } = usePermissions();
@@ -778,9 +776,6 @@ export function usePlayerModals({
 
         // Loading state
         autoFillLoadingPlayerId,
-
-        // All players (for QB backup selection)
-        allPlayers,
 
         // Modals state
         modalsState: {

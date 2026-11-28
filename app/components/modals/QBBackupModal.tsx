@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { searchPlayers } from "../../services/draftService";
 import { Modal, Button, Select, Label, Checkbox } from "flowbite-react";
 import { ExtendedPlayer, Player } from "../../types";
 import { HiRefresh, HiArrowLeft } from "react-icons/hi";
@@ -7,7 +8,6 @@ interface QBBackupModalProps {
     isOpen: boolean;
     player: ExtendedPlayer | null;
     round: string;
-    allPlayers: Player[];
     onClose: () => void;
     onConfirm: (backupPlayer: Player | null, applyToFutureRounds: boolean, isRevert?: boolean) => void;
 }
@@ -16,12 +16,31 @@ export default function QBBackupModal({
     isOpen,
     player,
     round,
-    allPlayers,
     onClose,
     onConfirm,
 }: QBBackupModalProps) {
     const [selectedBackupId, setSelectedBackupId] = useState<string>("");
     const [applyToFutureRounds, setApplyToFutureRounds] = useState<boolean>(true);
+    const [teamQBsResult, setTeamQBsResult] = useState<{ teamName: string; players: Player[] } | null>(null);
+
+    // Load the QBs on the same NFL team from the server when the modal opens
+    const teamName = player?.teamName;
+    useEffect(() => {
+        if (!isOpen || !teamName) return;
+        let cancelled = false;
+        searchPlayers({ teamName, position: "QB" })
+            .then((players) => {
+                if (!cancelled) setTeamQBsResult({ teamName, players });
+            })
+            .catch((err) => {
+                console.error("Error loading team QBs:", err);
+                if (!cancelled) setTeamQBsResult({ teamName, players: [] });
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [isOpen, teamName]);
+    const loadingQBs = isOpen && !!teamName && teamQBsResult?.teamName !== teamName;
 
     // Check if player already has a backup QB assigned
     const hasExistingBackup = player?.backupPlayerId && player?.backupPlayerName;
@@ -36,11 +55,8 @@ export default function QBBackupModal({
     if (!player) return null;
 
     // Get QBs from the same NFL team (excluding the current player)
-    const teamQBs = allPlayers.filter(
-        (p) =>
-            p.position === "QB" &&
-            p.teamName === player.teamName &&
-            p.id !== player.id
+    const teamQBs = (teamQBsResult && teamQBsResult.teamName === player.teamName ? teamQBsResult.players : []).filter(
+        (p) => p.id !== player.id
     );
 
     const handleConfirm = () => {
@@ -141,7 +157,10 @@ export default function QBBackupModal({
                                 </option>
                             ))}
                         </Select>
-                        {teamQBs.length === 0 && (
+                        {loadingQBs && (
+                            <p className="mt-2 text-sm text-gray-500">Loading QBs…</p>
+                        )}
+                        {!loadingQBs && teamQBs.length === 0 && (
                             <p className="mt-2 text-sm text-red-500">
                                 No other QBs found for {player.teamName}
                             </p>

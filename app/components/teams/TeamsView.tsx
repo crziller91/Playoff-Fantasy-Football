@@ -37,7 +37,6 @@ const TeamsView = observer(({ initialActiveRound, onRoundChange }: TeamsViewProp
     handleAutoFillScore,
     handleOpenQBSwapModal,
     autoFillLoadingPlayerId,
-    allPlayers,
     modalsState,
     modalsHandlers
   } = usePlayerModals({
@@ -73,7 +72,6 @@ const TeamsView = observer(({ initialActiveRound, onRoundChange }: TeamsViewProp
       }
     },
     socket: socket, // Pass the socket to the hook
-    allPlayers: playersStore.allPlayers // Pass all players for QB backup selection
   });
 
   // Synchronize tab UI with initialActiveRound prop
@@ -195,7 +193,6 @@ const TeamsView = observer(({ initialActiveRound, onRoundChange }: TeamsViewProp
           modalsState={modalsState}
           modalsHandlers={modalsHandlers}
           activeRound={scoresStore.activeRound}
-          allPlayers={allPlayers}
         />
       )}
 

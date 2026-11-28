@@ -15,7 +15,7 @@ const DraftTable = observer(() => {
   const { draftStore, teamsStore, playersStore } = useStore();
   const { teams } = teamsStore;
   const { teamBudgets } = teamsStore;
-  const { availablePlayers, draftPicks, selectedPlayer, selectPlayerForTeam, removePlayerFromTeam } = playersStore;
+  const { draftPicks, selectedPlayer, selectPlayerForTeam, removePlayerFromTeam, excludeDrafted } = playersStore;
   const { isDraftFinished, searchTerms, setSearchTerms } = draftStore;
   const { canEditScores, isAdmin } = usePermissions(); // Get permissions
 
@@ -159,12 +159,10 @@ const DraftTable = observer(() => {
                         selectedPlayer={draftPicks[team]?.[pick] || null}
                         searchTerm={searchTerms[sanitizedKey] || ""}
                         isOpen={openDropdown === sanitizedKey}
-                        filteredPlayers={DraftManager.filterPlayers(
-                          availablePlayers,
-                          team,
-                          draftPicks,
-                          searchTerms[sanitizedKey] || ""
-                        )}
+                        filterPlayers={(players) =>
+                          // Search already matched on the server; apply roster rules only
+                          DraftManager.filterPlayers(excludeDrafted(players), team, draftPicks, "")
+                        }
                         onToggle={setOpenDropdown}
                         onSearchChange={(value) => handleSearchChange(team, pick, value)}
                         onPlayerSelect={(player) => handlePlayerSelect(team, pick, player)}

@@ -2,7 +2,7 @@
 
 import { observer } from "mobx-react-lite";
 import { Table, Button } from "flowbite-react";
-import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { positionColors } from "../../data/positionColors";
 import { useStore } from "../../stores/StoreContext";
@@ -10,10 +10,12 @@ import { Player } from "../../types";
 import { usePermissions } from "../../hooks/usePermissions";
 import AuctionPlayerModal from "../modals/AuctionPlayerModal";
 import { DraftManager } from "../../domain/DraftManager";
+import { usePlayerSearch } from "../../hooks/usePlayerSearch";
+import PlayerSearchResults from "./PlayerSearchResults";
 
 const SelectedPlayerTable = observer(() => {
     const { playersStore, teamsStore } = useStore();
-    const { availablePlayers, selectedPlayer, setSelectedPlayer, draftPicks } = playersStore;
+    const { selectedPlayer, setSelectedPlayer, draftPicks, excludeDrafted } = playersStore;
     const { teams } = teamsStore;
     const { canEditScores, isAdmin } = usePermissions(); // Get permissions
 
@@ -42,7 +44,7 @@ const SelectedPlayerTable = observer(() => {
     useEffect(() => {
         if (isOpen && buttonRef.current) {
             const rect = buttonRef.current.getBoundingClientRect();
-            const dropdownWidth = 192; // Matches w-48
+            const dropdownWidth = 256; // Matches w-64
             const viewportWidth = window.innerWidth;
             let left = rect.left + window.scrollX;
 
@@ -172,80 +174,45 @@ const SelectedPlayerTable = observer(() => {
         }
     }, [canEdit, playerForModal, playersStore, draftPicks, teamsStore.teamBudgets, setSelectedPlayer, handleModalClose]);
 
-    // Filter players that can be selected by at least one team
-    const selectablePlayers = useMemo(() => {
-        return availablePlayers.filter((player) => {
-            // Check if at least one team can select this player
-            return teams.some(team => {
-                const canSelectPlayer = DraftManager.filterPlayers([player], team, draftPicks, "");
-                return canSelectPlayer.length > 0;
-            });
-        });
-    }, [availablePlayers, teams, draftPicks]);
-
-    const filteredPlayers = selectablePlayers.filter((player) =>
-        player.name.toLowerCase().includes(searchTerm.toLowerCase())
+    // Debounced server-side search, then keep players at least one team can still pick
+    const search = usePlayerSearch(searchTerm, isOpen);
+    const filteredPlayers = excludeDrafted(search.results).filter((player) =>
+        teams.some((team) => DraftManager.filterPlayers([player], team, draftPicks, "").length > 0)
     );
 
-    const dropdownContent = useMemo(
-        () => (
-            <div
-                id="dropdown-selected-player"
-                className="w-48 rounded border border-gray-300 bg-white shadow-lg"
-                style={{
-                    position: "absolute",
-                    zIndex: 1000,
-                    top: dropdownPosition?.top ?? 0,
-                    left: dropdownPosition?.left ?? 0,
-                }}
-            >
-                {selectedPlayer && (
-                    <div
-                        onClick={handleRemovePick}
-                        className="cursor-pointer px-4 py-2 text-red-600 hover:bg-gray-100"
-                    >
-                        Remove Pick
-                    </div>
-                )}
-                <div className="sticky top-0 bg-white p-2">
-                    <input
-                        autoFocus={isOpen}
-                        type="text"
-                        placeholder="Search players..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full rounded border px-2 py-1 text-sm"
-                    />
+    const dropdownContent = (
+        <div
+            id="dropdown-selected-player"
+            className="w-64 rounded border border-gray-300 bg-white shadow-lg"
+            style={{
+                position: "absolute",
+                zIndex: 1000,
+                top: dropdownPosition?.top ?? 0,
+                left: dropdownPosition?.left ?? 0,
+            }}
+        >
+            {selectedPlayer && (
+                <div
+                    onClick={handleRemovePick}
+                    className="cursor-pointer px-4 py-2 text-red-600 hover:bg-gray-100"
+                >
+                    Remove Pick
                 </div>
-                <div className="max-h-60 overflow-y-auto">
-                    {filteredPlayers.length > 0 ? (
-                        filteredPlayers.map((player) => (
-                            <div
-                                key={player.id}
-                                onClick={() => handlePlayerSelect(player)}
-                                className="flex cursor-pointer justify-between px-4 py-2 text-sm hover:bg-gray-100"
-                            >
-                                <span>{player.name}</span>
-                                <span className="text-gray-500">{player.position}</span>
-                            </div>
-                        ))
-                    ) : (
-                        <div className="px-4 py-2 text-sm text-gray-500">
-                            No available players
-                        </div>
-                    )}
-                </div>
+            )}
+            <div className="sticky top-0 bg-white p-2">
+                <input
+                    autoFocus={isOpen}
+                    type="text"
+                    placeholder="Search players or teams..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full rounded border px-2 py-1 text-sm"
+                />
             </div>
-        ),
-        [
-            dropdownPosition,
-            filteredPlayers,
-            isOpen,
-            searchTerm,
-            selectedPlayer,
-            handlePlayerSelect,
-            handleRemovePick,
-        ]
+            <div className="max-h-60 overflow-y-auto">
+                <PlayerSearchResults search={search} players={filteredPlayers} onSelect={handlePlayerSelect} />
+            </div>
+        </div>
     );
 
     // Handle button click with permission check

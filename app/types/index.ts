@@ -1,8 +1,16 @@
+export const PLAYER_POSITIONS = ["QB", "RB", "WR", "TE", "K", "DEF"] as const;
+export type PlayerPosition = (typeof PLAYER_POSITIONS)[number];
+
+// Server-side player search returns nothing until this many characters are typed.
+export const MIN_PLAYER_SEARCH_LENGTH = 3;
+
 export type Player = {
   id: number;
   name: string;
-  position: "QB" | "RB" | "WR" | "TE" | "K";
-  teamName?: string;
+  position: PlayerPosition;
+  teamName?: string; // Full NFL team name, e.g. "Buffalo Bills"
+  team?: string; // NFL team abbreviation, e.g. "BUF"
+  injuryStatus?: string;
   cost?: number;
 };
 

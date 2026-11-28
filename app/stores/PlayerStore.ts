@@ -1,28 +1,47 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { RootStore } from './RootStore';
 import { Player, DraftPicks } from '../types';
-import { fetchPlayers, fetchDraftPicks, saveDraftPick } from '../services/draftService';
+import { fetchDraftPicks, saveDraftPick } from '../services/draftService';
 import { DraftManager } from '../domain/DraftManager';
 
 export class PlayersStore {
     rootStore: RootStore;
-    allPlayers: Player[] = [];
-    availablePlayers: Player[] = [];
+    // The full player list is never loaded in the browser; the draft dropdowns
+    // search the server instead (see usePlayerSearch).
     draftPicks: DraftPicks = {};
     selectedPlayer: Player | null = null;
     loading: boolean = true;
     error: string | null = null;
-    private isLoadingPlayers: boolean = false; // Guard against concurrent fetches
+    private isLoadingDraftPicks: boolean = false; // Guard against concurrent fetches
+    private hasLoaded: boolean = false;
     private retryCount: number = 0; // Track retry attempts
     private readonly MAX_RETRIES: number = 3; // Maximum retry attempts
 
     constructor(rootStore: RootStore) {
         this.rootStore = rootStore;
         makeAutoObservable(this, { rootStore: false });
-        this.loadPlayers();
+        this.loadDraftPicks();
     }
 
-    loadPlayers = async () => {
+    // Ids of every player currently on a draft board
+    get draftedPlayerIds(): Set<number> {
+        const ids = new Set<number>();
+        for (const team of Object.keys(this.draftPicks)) {
+            for (const player of Object.values(this.draftPicks[team] || {})) {
+                if (player) ids.add(player.id);
+            }
+        }
+        return ids;
+    }
+
+    // Drop players that are already on a draft board (e.g. picked by another
+    // client since the server search ran)
+    excludeDrafted = (players: Player[]): Player[] => {
+        const drafted = this.draftedPlayerIds;
+        return players.filter((player) => !drafted.has(player.id));
+    };
+
+    loadDraftPicks = async () => {
         try {
             // Prevent operations if page is reloading
             if (this.rootStore.isReloading) {
@@ -33,37 +52,30 @@ export class PlayersStore {
             this.loading = true;
 
             // Check if there's already data loaded
-            if (this.allPlayers.length > 0) {
+            if (this.hasLoaded) {
                 this.loading = false;
                 return;
             }
 
             // Prevent concurrent fetches
-            if (this.isLoadingPlayers) {
+            if (this.isLoadingDraftPicks) {
                 return;
             }
 
-            this.isLoadingPlayers = true;
+            this.isLoadingDraftPicks = true;
 
             try {
-                const [players, picks] = await Promise.all([
-                    fetchPlayers(),
-                    fetchDraftPicks(),
-                ]);
+                const picks = await fetchDraftPicks();
 
                 // Initialize draft picks with all teams and rounds
                 const initializedPicks = DraftManager.initializeDraftPicks(this.rootStore.teamsStore.teams);
                 const mergedPicks = { ...initializedPicks, ...picks };
 
-                // Calculate available players
-                const available = DraftManager.calculateAvailablePlayers(players, mergedPicks);
-
                 runInAction(() => {
-                    this.allPlayers = players;
-                    this.availablePlayers = available;
                     this.draftPicks = mergedPicks;
                     this.loading = false;
-                    this.isLoadingPlayers = false;
+                    this.isLoadingDraftPicks = false;
+                    this.hasLoaded = typeof window !== 'undefined';
                     this.retryCount = 0; // Reset retry count on success
                 });
             } catch (fetchError) {
@@ -71,25 +83,31 @@ export class PlayersStore {
 
                 // Reset loading guard on error
                 runInAction(() => {
-                    this.isLoadingPlayers = false;
+                    this.isLoadingDraftPicks = false;
                 });
 
                 // If in browser context and haven't exceeded max retries, try again after a short delay
                 if (typeof window !== 'undefined' && this.retryCount < this.MAX_RETRIES) {
                     this.retryCount++;
-                    setTimeout(() => this.loadPlayers(), 1500);
+                    setTimeout(() => this.loadDraftPicks(), 1500);
                 } else {
                     throw fetchError; // Re-throw in server context or after max retries
                 }
             }
         } catch (err) {
             runInAction(() => {
-                this.error = err instanceof Error ? err.message : "Failed to load players";
+                this.error = err instanceof Error ? err.message : "Failed to load draft picks";
                 this.loading = false;
-                this.isLoadingPlayers = false;
+                this.isLoadingDraftPicks = false;
             });
-            console.error("Error in loadPlayers:", err);
+            console.error("Error in loadDraftPicks:", err);
         }
+    };
+
+    // Force a fresh load (e.g. after a draft reset)
+    reloadDraftPicks = () => {
+        this.hasLoaded = false;
+        return this.loadDraftPicks();
     };
 
     setSelectedPlayer = (player: Player | null) => {
@@ -105,14 +123,6 @@ export class PlayersStore {
 
     setDraftPicks = (draftPicks: DraftPicks) => {
         this.draftPicks = draftPicks;
-        this.updateAvailablePlayers();
-    };
-
-    updateAvailablePlayers = () => {
-        this.availablePlayers = DraftManager.calculateAvailablePlayers(
-            this.allPlayers,
-            this.draftPicks
-        );
     };
 
     // Update the selectPlayerForTeam method in PlayersStore
@@ -158,8 +168,6 @@ export class PlayersStore {
                 };
             });
 
-            this.updateAvailablePlayers();
-
             // Save to backend
             try {
                 await saveDraftPick(team, pick, player.id, cost);
@@ -169,7 +177,6 @@ export class PlayersStore {
                     this.draftPicks = { ...this.draftPicks };
                     this.rootStore.teamsStore.teamBudgets = new Map(this.rootStore.teamsStore.teamBudgets);
                 });
-                this.updateAvailablePlayers();
 
                 // Set the error message from the backend
                 runInAction(() => {
@@ -220,9 +227,6 @@ export class PlayersStore {
                     const currentBudget = this.rootStore.teamsStore.teamBudgets.get(team) || 0;
                     this.rootStore.teamsStore.teamBudgets.set(team, currentBudget + removedPlayerCost);
                 }
-
-                // Update available players list
-                this.updateAvailablePlayers();
             });
 
             // Now save to backend
@@ -275,15 +279,6 @@ export class PlayersStore {
             }
             this.draftPicks[data.team][data.pick] = data.cost ? { ...data.player, cost: data.cost } : data.player;
 
-            // If we have no players data yet, skip update
-            // Don't trigger a reload as it might cause infinite loops
-            if (this.allPlayers.length === 0) {
-                return;
-            }
-
-            // Update available players
-            this.updateAvailablePlayers();
-
             // Update team budgets if a cost was involved
             if (data.cost && this.rootStore.teamsStore.teamBudgets.has(data.team)) {
                 const currentBudget = this.rootStore.teamsStore.teamBudgets.get(data.team) || 0;
@@ -298,9 +293,6 @@ export class PlayersStore {
             if (this.draftPicks[data.team] && this.draftPicks[data.team][data.pick]) {
                 // Remove the draft pick
                 this.draftPicks[data.team][data.pick] = null;
-
-                // Update available players
-                this.updateAvailablePlayers();
 
                 // Update team budgets if a refund was involved
                 if (data.refundAmount && this.rootStore.teamsStore.teamBudgets.has(data.team)) {

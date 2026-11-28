@@ -1,46 +1,90 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import prisma from "../../../lib/prisma";
-import { Player } from "../../types";
+import { MIN_PLAYER_SEARCH_LENGTH, Player, PlayerPosition, PLAYER_POSITIONS } from "../../types";
 
-// Centralized error messages for consistency and easy updates
-const ERROR_MESSAGES = {
-  FETCH_FAILED: "Failed to fetch players",
-} as const;
+export const dynamic = "force-dynamic";
 
-// Utility function to standardize error responses
-// Ensures consistent error formatting across routes
-const createErrorResponse = (message: string, error: unknown, status: number) => {
-  const details = error instanceof Error ? error.message : String(error);
-  return NextResponse.json({ error: message, details }, { status });
-};
+const SEARCH_LIMIT = 25;
+const MAX_TOP_LIMIT = 100;
 
-// GET handler: Retrieves all players from the database
-export async function GET(): Promise<NextResponse> {
+const playerSelect = {
+  id: true,
+  name: true,
+  position: true,
+  teamName: true,
+  team: true,
+  injuryStatus: true,
+} satisfies Prisma.PlayerSelect;
+
+type PlayerRow = Prisma.PlayerGetPayload<{ select: typeof playerSelect }>;
+
+const formatPlayer = (player: PlayerRow): Player => ({
+  id: player.id,
+  name: player.name,
+  position: player.position as PlayerPosition,
+  teamName: player.teamName || undefined,
+  team: player.team || undefined,
+  injuryStatus: player.injuryStatus || undefined,
+});
+
+// GET /api/players
+//
+// Never returns the whole table. Supported modes:
+//   ?q=<text>[&position=QB][&available=1]
+//       Search active players by name (and team name / abbreviation for DEF).
+//       Returns [] until q is at least 3 characters; at most 25 results.
+//   ?teamName=<full team name>&position=<pos>
+//       Active players at one position on one NFL team (QB backup picker).
+//   ?top=<n>[&position=QB][&available=1]
+//       The n most relevant active players by Sleeper search rank (max 100).
+// `available=1` leaves out players already picked in the current draft.
+export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
-    // Log the start of the operation for debugging
-    console.log("API GET /players: Fetching players from database");
+    const { searchParams } = new URL(request.url);
+    const q = (searchParams.get("q") || "").trim();
+    const positionParam = (searchParams.get("position") || "").toUpperCase();
+    const teamName = (searchParams.get("teamName") || "").trim();
+    const top = parseInt(searchParams.get("top") || "", 10);
+    const availableOnly = searchParams.get("available") === "1";
 
-    // Fetch all players from the Player table
-    const players = await prisma.player.findMany();
+    if (positionParam && !(PLAYER_POSITIONS as readonly string[]).includes(positionParam)) {
+      return NextResponse.json({ error: `Unknown position: ${positionParam}` }, { status: 400 });
+    }
 
-    console.log(`API GET /players: Found ${players.length} players`);
+    const where: Prisma.PlayerWhereInput = { isActive: true };
+    if (positionParam) where.position = positionParam;
+    if (availableOnly) where.draftPicks = { none: {} };
 
-    // Format the raw database data into the Player type expected by the frontend
-    // Now including teamName in the formatted response
-    const formattedPlayers: Player[] = players.map((player) => ({
-      id: player.id,
-      name: player.name,
-      position: player.position as "QB" | "RB" | "WR" | "TE" | "K",
-      teamName: player.teamName || undefined, // Include teamName if available
-    }));
+    let take: number;
+    if (q) {
+      if (q.length < MIN_PLAYER_SEARCH_LENGTH) return NextResponse.json([], { status: 200 });
+      where.OR = [
+        { name: { contains: q, mode: "insensitive" } },
+        { position: "DEF", teamName: { contains: q, mode: "insensitive" } },
+        { position: "DEF", team: { equals: q, mode: "insensitive" } },
+      ];
+      take = SEARCH_LIMIT;
+    } else if (teamName && positionParam) {
+      where.teamName = teamName;
+      take = SEARCH_LIMIT;
+    } else if (Number.isFinite(top) && top > 0) {
+      take = Math.min(top, MAX_TOP_LIMIT);
+    } else {
+      return NextResponse.json([], { status: 200 });
+    }
 
-    // Return the formatted players with a 200 OK status
-    return NextResponse.json(formattedPlayers, { status: 200 });
+    const players = await prisma.player.findMany({
+      where,
+      select: playerSelect,
+      orderBy: [{ searchRank: { sort: "asc", nulls: "last" } }, { name: "asc" }],
+      take,
+    });
+
+    return NextResponse.json(players.map(formatPlayer), { status: 200 });
   } catch (error) {
-    // Log the error with details for server-side debugging
     console.error("API GET /players: Error fetching players:", error);
-
-    // Return a standardized error response
-    return createErrorResponse(ERROR_MESSAGES.FETCH_FAILED, error, 500);
+    const details = error instanceof Error ? error.message : String(error);
+    return NextResponse.json({ error: "Failed to fetch players", details }, { status: 500 });
   }
 }
