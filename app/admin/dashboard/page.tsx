@@ -11,6 +11,7 @@ import ScoringRulesEditor from "@/app/components/admin/ScoringRulesEditor";
 import { useStore } from "@/app/stores/StoreContext";
 import GlobalBudgetSettings from "@/app/components/admin/GlobalBudgetSettings";
 import PlayerSyncPanel from "@/app/components/admin/PlayerSyncPanel";
+import PlayoffTeamsPanel from "@/app/components/admin/PlayoffTeamsPanel";
 import { PermissionsProvider } from "@/app/contexts/PermissionsContext";
 
 // Force dynamic rendering - this page requires authentication and can't be statically generated
@@ -406,6 +407,9 @@ function AdminDashboardContent() {
 
             {/* NFL player sync */}
             <PlayerSyncPanel />
+
+            {/* Playoff teams (filters draftable players) */}
+            <PlayoffTeamsPanel />
 
             {/* Teams management */}
             <div className="mb-8">

@@ -1,5 +1,9 @@
 import { observer } from "mobx-react-lite";
-import { Button } from "flowbite-react";
+import { Alert, Button } from "flowbite-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { HiExclamation } from "react-icons/hi";
+import { PLAYOFF_TEAM_COUNT } from "../../constants/playoffs";
 import { useStore } from "../../stores/StoreContext";
 import DraftTable from "./DraftTable";
 import PositionLegend from "./PositionLegend";
@@ -20,8 +24,35 @@ const DraftDashboard = observer(({ isDraftComplete }: DraftDashboardProps) => {
     // User can edit if they have edit scores permission or admin rights
     const canEdit = isAdmin;
 
+    // Number of playoff teams an admin has picked (null until loaded).
+    const [playoffTeamCount, setPlayoffTeamCount] = useState<number | null>(null);
+    useEffect(() => {
+        if (draftStore.isDraftFinished || !canEdit) return;
+        let cancelled = false;
+        fetch("/api/playoff-teams")
+            .then((response) => (response.ok ? response.json() : null))
+            .then((data) => {
+                if (!cancelled && Array.isArray(data?.teams)) setPlayoffTeamCount(data.teams.length);
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, [draftStore.isDraftFinished, canEdit]);
+
     return (
         <>
+            {canEdit && !draftStore.isDraftFinished && playoffTeamCount !== null &&
+                playoffTeamCount !== PLAYOFF_TEAM_COUNT && (
+                <Alert color="warning" icon={HiExclamation} className="mb-4">
+                    {playoffTeamCount === 0
+                        ? "No playoff teams are selected, so players from every NFL team can be drafted."
+                        : `${playoffTeamCount} playoff team${playoffTeamCount === 1 ? " is" : "s are"} selected (expected ${PLAYOFF_TEAM_COUNT}). Only players on selected teams can be drafted.`}{" "}
+                    <Link href="/admin/dashboard" className="font-medium underline">
+                        Choose playoff teams
+                    </Link>
+                </Alert>
+            )}
             <div className="mb-4">
                 <DraftTable />
             </div>
