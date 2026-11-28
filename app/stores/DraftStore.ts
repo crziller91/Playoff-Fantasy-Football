@@ -89,8 +89,6 @@ export class DraftStore {
             runInAction(() => {
                 // Clear draft picks
                 this.rootStore.playersStore.draftPicks = {};
-                // Force refresh of available players
-                this.rootStore.playersStore.updateAvailablePlayers();
             });
 
             // Reset scores store state
@@ -108,7 +106,7 @@ export class DraftStore {
             // Reload data from server
             await Promise.all([
                 this.rootStore.teamsStore.loadTeams(),
-                this.rootStore.playersStore.loadPlayers()
+                this.rootStore.playersStore.reloadDraftPicks()
             ]);
 
             runInAction(() => {
@@ -158,9 +156,6 @@ export class DraftStore {
                 };
                 this.rootStore.scoresStore.lastSavedScores = "{}";
                 this.rootStore.scoresStore.scoresLoaded = false;
-
-                // Update available players
-                this.rootStore.playersStore.updateAvailablePlayers();
             }
             // Handle draft finished action
             else if (data.action === 'finish' || data.isDraftFinished) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import type { PlayerPosition } from "@/app/types";
 
 // GET handler: Retrieves all player scores
 export async function GET(request: NextRequest): Promise<NextResponse> {
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
             formattedScores[score.round][score.player.name] = {
                 id: score.player.id,
                 name: score.player.name,
-                position: score.player.position as "QB" | "RB" | "WR" | "TE" | "K",
+                position: score.player.position as PlayerPosition,
                 teamName: score.player.teamName || undefined,
                 score: score.score,
                 isDisabled: score.isDisabled,

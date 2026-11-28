@@ -1,17 +1,21 @@
 import { observer } from "mobx-react-lite";
 import { Table, Dropdown } from "flowbite-react";
-import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { legendColors } from "../../data/positionColors";
 import { HiFilter } from "react-icons/hi";
 import { useStore } from "../../stores/StoreContext";
 import { createPortal } from "react-dom";
 import { DraftManager } from "../../domain/DraftManager";
+import { PLAYER_POSITIONS, Player, PlayerPosition } from "../../types";
+import { searchPlayers } from "../../services/draftService";
 
-type PositionType = "QB" | "RB" | "WR" | "TE" | "K" | "ALL";
+const TOP_PLAYERS_LIMIT = 100;
+
+type PositionType = PlayerPosition | "ALL";
 
 const AvailablePlayers = observer(() => {
     const { playersStore, teamsStore } = useStore();
-    const { availablePlayers, draftPicks } = playersStore;
+    const { draftPicks, excludeDrafted } = playersStore;
     const { teams } = teamsStore;
 
     // Add state for the position filter
@@ -63,24 +67,41 @@ const AvailablePlayers = observer(() => {
         return () => document.removeEventListener('click', handleClickOutside);
     }, [isDropdownOpen]);
 
-    // Filter players that can be selected by at least one team (same logic as Player For Auction)
-    const selectablePlayers = useMemo(() => {
-        return availablePlayers.filter((player) => {
-            // Check if at least one team can select this player
-            return teams.some(team => {
-                const canSelectPlayer = DraftManager.filterPlayers([player], team, draftPicks, "");
-                return canSelectPlayer.length > 0;
+    // Top-ranked active players (by Sleeper search rank) for the current filter.
+    // The full player list is never loaded in the browser.
+    const [topPlayers, setTopPlayers] = useState<Player[]>([]);
+    const [topPlayersError, setTopPlayersError] = useState<string | null>(null);
+    useEffect(() => {
+        let cancelled = false;
+        searchPlayers({
+            top: TOP_PLAYERS_LIMIT,
+            position: positionFilter === "ALL" ? undefined : positionFilter,
+        })
+            .then((players) => {
+                if (!cancelled) {
+                    setTopPlayers(players);
+                    setTopPlayersError(null);
+                }
+            })
+            .catch((err) => {
+                console.error("Error fetching top players:", err);
+                if (!cancelled) setTopPlayersError("Could not load players");
             });
-        });
-    }, [availablePlayers, teams, draftPicks]);
+        return () => {
+            cancelled = true;
+        };
+    }, [positionFilter]);
 
-    // Filter players based on the selected position
-    const filteredPlayers = positionFilter === "ALL"
-        ? selectablePlayers
-        : selectablePlayers.filter(player => player.position === positionFilter);
+    // Filter players that can be selected by at least one team (same logic as Player For Auction).
+    // Computed during render (not memoized) so MobX tracks draft pick changes.
+    const selectablePlayers = excludeDrafted(topPlayers).filter((player) =>
+        teams.some((team) => DraftManager.filterPlayers([player], team, draftPicks, "").length > 0)
+    );
+
+    const filteredPlayers = selectablePlayers;
 
     // Get unique positions for creating filter dropdown
-    const positions: ("QB" | "RB" | "WR" | "TE" | "K")[] = ["QB", "RB", "WR", "TE", "K"];
+    const positions = PLAYER_POSITIONS;
 
     // Use the TOTAL number of selectable players for width, not the filtered count
     // This ensures the container size never changes
@@ -109,7 +130,7 @@ const AvailablePlayers = observer(() => {
                         className="flex items-center justify-between bg-gray-200 p-2 text-sm"
                     >
                         <div className="flex-1">
-                            <span className="pl-4">Available Players</span>
+                            <span className="pl-4">Top Available Players</span>
                         </div>
 
                         <div className="flex items-center">
@@ -219,7 +240,7 @@ const AvailablePlayers = observer(() => {
                                 ) : (
                                     <Table.Row className="w-full">
                                         <Table.Cell className="p-2 text-center text-sm text-gray-500">
-                                            No players available with {positionFilter === "ALL" ? "any" : positionFilter} position
+                                            {topPlayersError ?? `No players available with ${positionFilter === "ALL" ? "any" : positionFilter} position`}
                                         </Table.Cell>
                                     </Table.Row>
                                 )}

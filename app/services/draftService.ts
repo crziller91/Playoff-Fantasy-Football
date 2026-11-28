@@ -10,26 +10,33 @@ const getBaseUrl = () => {
   return '';
 };
 
-export const fetchPlayers = async (): Promise<Player[]> => {
-  try {
-    const baseUrl = getBaseUrl();
+export type PlayerSearchParams = {
+  q?: string;
+  position?: string;
+  teamName?: string;
+  top?: number;
+  available?: boolean;
+};
 
-    // If we're on the server during build, return empty array
-    if (baseUrl === null) {
-      console.log("Server-side context detected - skipping fetch");
-      return [];
-    }
+// Server-side player search (see app/api/players/route.ts). The full player
+// list is never sent to the browser.
+export const searchPlayers = async (
+  params: PlayerSearchParams,
+  signal?: AbortSignal,
+): Promise<Player[]> => {
+  const baseUrl = getBaseUrl();
+  if (baseUrl === null) return [];
 
-    const url = `${baseUrl}/api/players`;
-    console.log("Fetching players from:", url);
+  const query = new URLSearchParams();
+  if (params.q) query.set("q", params.q);
+  if (params.position) query.set("position", params.position);
+  if (params.teamName) query.set("teamName", params.teamName);
+  if (params.top) query.set("top", String(params.top));
+  if (params.available) query.set("available", "1");
 
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`API returned status: ${response.status}`);
-    return response.json();
-  } catch (error) {
-    console.error("Error in fetchPlayers:", error);
-    return []; // Return empty array instead of throwing
-  }
+  const response = await fetch(`${baseUrl}/api/players?${query.toString()}`, { signal });
+  if (!response.ok) throw new Error(`API returned status: ${response.status}`);
+  return response.json();
 };
 
 // Do the same for other fetch functions

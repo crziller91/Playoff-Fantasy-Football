@@ -12,7 +12,7 @@ Playoff Fantasy Football is a unique fantasy football experience focused exclusi
 - **Team Setup**: Multiple teams compete in a draft with a budget of $200 each
 - **Snake Draft**: Teams take turns drafting NFL players in a snake draft format
 - **Budget Management**: Each pick costs money, and teams must manage their budget wisely
-- **Player Selection**: Draft from active NFL playoff teams across all positions (QB, RB, WR, TE, K)
+- **Player Selection**: Search every active NFL player (QB, RB, WR, TE, K) and all 32 team defenses, synced daily from the Sleeper API
 - **Real-time Updates**: Live draft board updates using WebSocket connections so all participants see picks as they happen
 
 ### Scoring Phase

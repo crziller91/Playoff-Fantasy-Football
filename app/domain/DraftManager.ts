@@ -1,4 +1,4 @@
-import { Player, Team, DraftPicks, DraftPickWithRelations, TeamWithBudget } from "../types";
+import { Player, PlayerPosition, Team, DraftPicks, DraftPickWithRelations, TeamWithBudget } from "../types";
 
 export class DraftManager {
     static readonly PICKS = Array.from({ length: 6 }, (_, i) => i + 1);
@@ -28,7 +28,7 @@ export class DraftManager {
                 ? {
                     id: pick.player.id,
                     name: pick.player.name,
-                    position: pick.player.position as "QB" | "RB" | "WR" | "TE" | "K",
+                    position: pick.player.position as PlayerPosition,
                     teamName: pick.player.teamName || undefined, // Include teamName if available
                     cost: pick.cost || undefined, // Include cost if available
                 }
@@ -60,6 +60,7 @@ export class DraftManager {
                 WR: 0,
                 TE: 0,
                 K: 0,
+                DEF: 0,
             };
         }
 
@@ -70,6 +71,7 @@ export class DraftManager {
             WR: picks.filter((p) => p.position === "WR").length,
             TE: picks.filter((p) => p.position === "TE").length,
             K: picks.filter((p) => p.position === "K").length,
+            DEF: picks.filter((p) => p.position === "DEF").length,
         };
     }
 
@@ -93,11 +95,7 @@ export class DraftManager {
     }
 
     static filterPlayers(players: Player[], team: Team, draftPicks: DraftPicks, searchTerm: string): Player[] {
-        // ADDED: If no players available, return empty array immediately
-        if (!players || players.length === 0) {
-            console.warn(`No players available to filter for team ${team}`);
-            return [];
-        }
+        if (!players || players.length === 0) return [];
 
         // ADDED: Make sure this team exists in draftPicks
         if (!draftPicks[team]) {
@@ -124,6 +122,7 @@ export class DraftManager {
             WR: hasFlex ? 2 : 3,
             TE: 1,
             K: 1,
+            DEF: 1, // Team defenses are not flex-eligible
         };
 
         return players

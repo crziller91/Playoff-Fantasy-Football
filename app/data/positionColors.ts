@@ -4,6 +4,7 @@ export const positionColors = {
   WR: "warning",
   TE: "failure",
   K: "info",
+  DEF: "dark",
   default: "gray",
 } as const;
 
@@ -13,4 +14,5 @@ export const legendColors = {
   WR: "#F59E0B", // Yellow
   TE: "#EF4444", // Red
   K: "#155E75",  // Cyan
+  DEF: "#374151", // Slate
 } as const;

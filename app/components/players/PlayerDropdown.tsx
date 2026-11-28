@@ -4,9 +4,12 @@ import { observer } from "mobx-react-lite";
 import { Button } from "flowbite-react";
 import { Player, Team } from "../../types";
 import { positionColors } from "../../data/positionColors";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useStore } from "../../stores/StoreContext";
+import { getTeamAbbreviation } from "../../constants/nflTeams";
+import { usePlayerSearch } from "../../hooks/usePlayerSearch";
+import PlayerSearchResults from "./PlayerSearchResults";
 
 interface PlayerDropdownProps {
   team: Team;
@@ -14,7 +17,8 @@ interface PlayerDropdownProps {
   selectedPlayer: Player | null;
   searchTerm: string;
   isOpen: boolean;
-  filteredPlayers: Player[];
+  // Applies draft rules (drafted players, roster caps) to server search results
+  filterPlayers: (players: Player[]) => Player[];
   onToggle: (key: string | null) => void;
   onSearchChange: (value: string) => void;
   onPlayerSelect: (player: Player) => void;
@@ -24,52 +28,13 @@ interface PlayerDropdownProps {
   canEdit?: boolean; // Add permission prop
 }
 
-// Helper function to get team abbreviation
-const getTeamAbbreviation = (teamName: string): string => {
-  const abbrevMap: Record<string, string> = {
-    'Arizona Cardinals': 'ARI',
-    'Atlanta Falcons': 'ATL',
-    'Baltimore Ravens': 'BAL',
-    'Buffalo Bills': 'BUF',
-    'Carolina Panthers': 'CAR',
-    'Chicago Bears': 'CHI',
-    'Cincinnati Bengals': 'CIN',
-    'Cleveland Browns': 'CLE',
-    'Dallas Cowboys': 'DAL',
-    'Denver Broncos': 'DEN',
-    'Detroit Lions': 'DET',
-    'Green Bay Packers': 'GB',
-    'Houston Texans': 'HOU',
-    'Indianapolis Colts': 'IND',
-    'Jacksonville Jaguars': 'JAX',
-    'Kansas City Chiefs': 'KC',
-    'Las Vegas Raiders': 'LV',
-    'Los Angeles Chargers': 'LAC',
-    'Los Angeles Rams': 'LAR',
-    'Miami Dolphins': 'MIA',
-    'Minnesota Vikings': 'MIN',
-    'New England Patriots': 'NE',
-    'New Orleans Saints': 'NO',
-    'New York Giants': 'NYG',
-    'New York Jets': 'NYJ',
-    'Philadelphia Eagles': 'PHI',
-    'Pittsburgh Steelers': 'PIT',
-    'San Francisco 49ers': 'SF',
-    'Seattle Seahawks': 'SEA',
-    'Tampa Bay Buccaneers': 'TB',
-    'Tennessee Titans': 'TEN',
-    'Washington Commanders': 'WAS',
-  };
-  return abbrevMap[teamName] || teamName;
-};
-
 const PlayerDropdown = observer(({
   team,
   pick,
   selectedPlayer,
   searchTerm,
   isOpen,
-  filteredPlayers,
+  filterPlayers,
   onToggle,
   onSearchChange,
   onPlayerSelect,
@@ -93,19 +58,14 @@ const PlayerDropdown = observer(({
     return () => setIsMounted(false);
   }, []);
 
-  // If dropdown is opened but players haven't loaded yet, reload them
-  useEffect(() => {
-    if (isOpen && filteredPlayers.length === 0 && !playersStore.loading &&
-      playersStore.allPlayers.length === 0) {
-      console.log("No players available, attempting to reload");
-      playersStore.loadPlayers();
-    }
-  }, [isOpen, filteredPlayers.length, playersStore]);
+  // Debounced server-side search; only runs while this dropdown is open
+  const search = usePlayerSearch(searchTerm, isOpen);
+  const filteredPlayers = filterPlayers(search.results);
 
   const calculatePosition = useCallback(() => {
     if (isOpen && buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect();
-      const dropdownWidth = 192;
+      const dropdownWidth = 256;
       const viewportWidth = window.innerWidth;
       let left = rect.left + window.scrollX;
 
@@ -169,10 +129,10 @@ const PlayerDropdown = observer(({
     }
   };
 
-  const renderDropdownContent = useMemo(() => (
+  const renderDropdownContent = (
     <div
       id={`dropdown-${dropdownKey}`}
-      className="w-48 rounded border border-gray-300 bg-white shadow-lg"
+      className="w-64 rounded border border-gray-300 bg-white shadow-lg"
       style={{
         position: "absolute",
         zIndex: 1000,
@@ -192,50 +152,17 @@ const PlayerDropdown = observer(({
         <input
           autoFocus={isOpen}
           type="text"
-          placeholder="Search players..."
+          placeholder="Search players or teams..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
           className="w-full rounded border px-2 py-1 text-sm"
         />
       </div>
       <div className="max-h-60 overflow-y-auto">
-        {playersStore.loading ? (
-          <div className="px-4 py-2 text-sm text-gray-500">
-            Loading players...
-          </div>
-        ) : filteredPlayers && filteredPlayers.length > 0 ? (
-          filteredPlayers.map((player) => (
-            <div
-              key={player.id}
-              onClick={() => onPlayerSelect(player)}
-              className="flex cursor-pointer justify-between px-4 py-2 text-sm hover:bg-gray-100"
-            >
-              <span>{player.name}</span>
-              <span className="text-gray-500">{player.position}</span>
-            </div>
-          ))
-        ) : (
-          <div className="px-4 py-2 text-sm text-gray-500">
-            {!filteredPlayers || playersStore.allPlayers.length === 0 ?
-              "No players data available - waiting for update" :
-              "No available players for this selection"}
-          </div>
-        )}
+        <PlayerSearchResults search={search} players={filteredPlayers} onSelect={onPlayerSelect} />
       </div>
     </div>
-  ), [
-    dropdownKey,
-    dropdownPosition,
-    filteredPlayers,
-    isOpen,
-    onPlayerSelect,
-    onRemovePick,
-    onSearchChange,
-    searchTerm,
-    selectedPlayer,
-    playersStore.loading,
-    playersStore.allPlayers.length
-  ]);
+  );
 
   return (
     <div className="relative">
@@ -255,7 +182,7 @@ const PlayerDropdown = observer(({
           {selectedPlayer ? (
             <>
               {selectedPlayer.name}
-              {selectedPlayer.teamName && (
+              {selectedPlayer.teamName && selectedPlayer.position !== "DEF" && (
                 <span className="ml-1 text-xs opacity-70">
                   {getTeamAbbreviation(selectedPlayer.teamName)}
                 </span>
