@@ -45,11 +45,18 @@ export default function ScoreModal({
         const playerNameToSearch = hasBackup ? player.backupPlayerName : player.name;
 
         try {
-            const stats = await searchPlayerStats(playerNameToSearch!, player.position, player.teamName);
+            const { stats, game } = await searchPlayerStats({
+                playerName: playerNameToSearch!,
+                position: player.position,
+                round: player.currentRound!,
+                teamName: player.teamName,
+                team: player.team,
+                // The stored ESPN ID belongs to the drafted QB, not the backup
+                espnId: hasBackup ? undefined : player.espnId,
+            });
 
-            if (!stats) {
-                setAutoFillError("No stats found for this player");
-                return;
+            if (game.state === "in") {
+                setAutoFillError(`Game in progress (${game.detail}). These are partial stats.`);
             }
 
             // Update form fields based on the stats returned

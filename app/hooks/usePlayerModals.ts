@@ -663,12 +663,18 @@ export function usePlayerModals({
             console.log(`Auto-filling scores for ${playerNameToSearch} (${player.position})${hasBackupQB ? ` [Backup for ${player.name}]` : ''}`);
 
             // Fetch stats from ESPN using the active QB name
-            const stats = await searchPlayerStats(playerNameToSearch, player.position, player.teamName);
+            const { stats, game } = await searchPlayerStats({
+                playerName: playerNameToSearch,
+                position: player.position,
+                round: activeRound,
+                teamName: player.teamName,
+                team: player.team,
+                // The stored ESPN ID belongs to the drafted QB, not the backup
+                espnId: hasBackupQB ? undefined : player.espnId,
+            });
 
-            if (!stats) {
-                console.error("No stats found for this player");
-                setAutoFillLoadingPlayerId(null);
-                return;
+            if (game.state === "in") {
+                toast.info(`${playerNameToSearch}: game in progress (${game.detail}), saved partial stats.`);
             }
 
             // Build score form from stats, defaulting missing fields to "0"
@@ -684,7 +690,7 @@ export function usePlayerModals({
                 autoScoreForm.rushingYards = stats.rushingYards?.toString() || "0";
                 autoScoreForm.rushingAttempts = stats.rushingAttempts?.toString() || "0";
                 autoScoreForm.twoPointConversions = "0"; // Not available in ESPN API
-                autoScoreForm.fumblesLost = "0"; // Not available in ESPN API for QBs
+                autoScoreForm.fumblesLost = stats.fumblesLost?.toString() || "0";
             } else if (player.position === 'RB') {
                 autoScoreForm.touchdowns = stats.touchdowns?.toString() || "0";
                 autoScoreForm.rushingYards = stats.rushingYards?.toString() || "0";

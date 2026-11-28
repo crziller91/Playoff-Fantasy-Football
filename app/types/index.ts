@@ -10,6 +10,7 @@ export type Player = {
   position: PlayerPosition;
   teamName?: string; // Full NFL team name, e.g. "Buffalo Bills"
   team?: string; // NFL team abbreviation, e.g. "BUF"
+  espnId?: string | null; // ESPN athlete ID from the Sleeper sync
   injuryStatus?: string;
   cost?: number;
 };
