@@ -1,19 +1,22 @@
 /**
  * ESPN Stats Service
- * Fetches player statistics from ESPN's free API
+ * Fetches a player's stats for one specific playoff round from ESPN's free API.
  *
  * Data Flow:
- * 1. searchPlayerStats() - Main entry point, takes player name, position, and optional team name
- * 2. For players: findPlayerByName() - Searches ESPN API for player, extracts athlete ID from uid
- * 3. getPlayerStats() - Fetches gamelog data from ESPN using athlete ID
- * 4. parseGamelogStats() - Extracts most recent game stats from gamelog response
- * 5. parseStatsForPosition() - Maps ESPN stat names to our PlayerStats interface based on position
- * 6. Returns PlayerStats object to populate ScoreModal form fields
+ * 1. searchPlayerStats() - entry point, called by the score auto-fill buttons
+ * 2. getGameForRound() - maps the app round to ESPN's postseason week, loads that
+ *    week's scoreboard and finds the game the player's team played in
+ * 3. Fetches that game's box score (summary?event=<id>)
+ * 4. Finds the player in their team's box score (by ESPN ID, else by name)
+ * 5. Maps box-score stats to the PlayerStats fields the score form uses
+ *
+ * It never falls back to "most recent game": a bye, an eliminated team, or a game
+ * that hasn't started yet produces a clear error instead of another game's stats.
  */
 
-import { fetchKickerStats } from './espnKickerService';
+import { ESPN_POSTSEASON_WEEK, getNflSeasonYear } from '../constants/playoffs';
 
-interface PlayerStats {
+export interface PlayerStats {
   touchdowns?: number;
   yards?: number;
   interceptions?: number;
@@ -31,612 +34,323 @@ interface PlayerStats {
   fgYardages?: number[];
 }
 
-/**
- * Search for a player by name using ESPN's search endpoint
- * Returns the ESPN athlete ID
- */
-async function findPlayerByName(playerName: string, teamName?: string): Promise<string | null> {
-  try {
-    const searchType = 'player';
+export interface RoundGame {
+  eventId: string;
+  /** ESPN status state: "pre" | "in" | "post" */
+  state: string;
+  /** Human-readable status, e.g. "Final" or "Q3 4:12" */
+  detail: string;
+  name: string;
+  espnTeamId: string;
+  teamAbbr: string;
+}
 
-    // Use our API route to avoid CORS issues
-    const searchUrl = `/api/espn/search?query=${encodeURIComponent(playerName)}`;
+export interface PlayerStatsResult {
+  stats: PlayerStats;
+  game: RoundGame;
+}
 
-    console.log(`Searching for ${searchType}: ${playerName}${teamName ? ` (${teamName})` : ''}`);
-    console.log(`Search URL: ${searchUrl}`);
+export interface SearchPlayerStatsParams {
+  playerName: string;
+  position: string;
+  round: string;
+  /** Full team name, e.g. "Buffalo Bills" */
+  teamName?: string;
+  /** Team abbreviation (Sleeper style), e.g. "BUF" */
+  team?: string;
+  /** Stored ESPN athlete ID from the Sleeper sync */
+  espnId?: string | null;
+  /** Override the ESPN season year (defaults to the season for today's date) */
+  seasonYear?: number;
+}
 
-    const response = await fetch(searchUrl);
-    if (!response.ok) {
-      console.warn(`Search API returned status: ${response.status}`);
-      return null;
-    }
+// Sleeper and ESPN disagree on a few abbreviations.
+const SLEEPER_TO_ESPN_ABBR: Record<string, string> = { WAS: 'WSH' };
 
-    const data = await response.json();
-    console.log('Search response:', JSON.stringify(data, null, 2));
+const NAME_SUFFIXES = new Set(['jr', 'sr', 'ii', 'iii', 'iv', 'v']);
 
-    // Navigate to the appropriate results (team or player)
-    const searchResults = data.results?.find((r: any) => r.type === searchType);
-    if (!searchResults || !searchResults.contents || searchResults.contents.length === 0) {
-      console.warn(`No ${searchType} results found for: ${playerName}`);
-      return null;
-    }
+function normalizeName(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[.'’]/g, '')
+    .replace(/-/g, ' ')
+    .split(/\s+/)
+    .filter((part) => part && !NAME_SUFFIXES.has(part))
+    .join(' ');
+}
 
-    const contents = searchResults.contents;
-    const normalizedSearch = playerName.toLowerCase().trim();
-    const normalizedTeam = teamName?.toLowerCase().trim();
-
-    console.log(`Found ${contents.length} ${searchType} results`);
-
-    // Extract athlete ID from uid (format: s:20~l:28~a:3918298)
-    const uidSeparator = '~a:';
-
-    // If we have a team name, try to match with team first (most accurate)
-    if (normalizedTeam) {
-      for (const result of contents) {
-        const displayName = (result.displayName || '').toLowerCase().trim();
-        const subtitle = (result.subtitle || '').toLowerCase().trim(); // This is the team name
-        const description = (result.description || '').toLowerCase().trim();
-
-        // Match both name and team - must be NFL and team must match
-        if (description === 'nfl' &&
-            (displayName === normalizedSearch || displayName.includes(normalizedSearch)) &&
-            subtitle.includes(normalizedTeam)) {
-          console.log(`Found match with team: ${result.displayName} - ${result.subtitle}`);
-          console.log(`Full uid: ${result.uid}`);
-          // Extract ID from uid
-          const id = result.uid?.split(uidSeparator)[1];
-          if (id) {
-            console.log(`Extracted athlete ID: ${id}`);
-            return id;
-          }
-        }
-      }
-    }
-
-    // If no team match or no team provided, try exact name match
-    for (const result of contents) {
-      const displayName = (result.displayName || '').toLowerCase().trim();
-      const description = (result.description || '').toLowerCase().trim();
-
-      if (displayName === normalizedSearch && description === 'nfl') {
-        console.log(`Found exact name match: ${result.displayName} - ${result.subtitle}`);
-        console.log(`Full uid: ${result.uid}`);
-        const id = result.uid?.split(uidSeparator)[1];
-        if (id) {
-          console.log(`Extracted athlete ID: ${id}`);
-          return id;
-        }
-      }
-    }
-
-    // Then try partial match
-    for (const result of contents) {
-      const displayName = (result.displayName || '').toLowerCase().trim();
-      const description = (result.description || '').toLowerCase().trim();
-
-      if (displayName.includes(normalizedSearch) && description === 'nfl') {
-        console.log(`Found partial match: ${result.displayName} - ${result.subtitle}`);
-        console.log(`Full uid: ${result.uid}`);
-        const id = result.uid?.split(uidSeparator)[1];
-        if (id) {
-          console.log(`Extracted athlete ID: ${id}`);
-          return id;
-        }
-      }
-    }
-
-    // If no good match, return the first NFL result as a fallback
-    const firstNflResult = contents.find((r: any) => r.description?.toLowerCase() === 'nfl');
-    if (firstNflResult) {
-      console.log(`Using first NFL result as fallback: ${firstNflResult.displayName} - ${firstNflResult.subtitle}`);
-      console.log(`Full uid: ${firstNflResult.uid}`);
-      const id = firstNflResult.uid?.split(uidSeparator)[1];
-      if (id) {
-        console.log(`Extracted athlete ID: ${id}`);
-        return id;
-      }
-    }
-
-    console.warn(`No results found for: ${playerName}`);
-    return null;
-  } catch (error) {
-    console.error('Error finding player by name:', error);
+async function fetchJson(url: string): Promise<any | null> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    console.warn(`${url} returned status ${response.status}`);
     return null;
   }
+  return response.json();
 }
 
 /**
- * Get the most recent completed or in-progress game event ID
- * Returns the event ID if found, null otherwise
+ * Find the game a team played in a given playoff round.
  */
-async function getMostRecentGameEventId(teamName: string): Promise<string | null> {
-  try {
-    // First, search for the team to get the team ID
-    const searchUrl = `/api/espn/search?query=${encodeURIComponent(teamName)}&type=team`;
-    console.log(`Searching for team: ${teamName}`);
-    const searchResponse = await fetch(searchUrl);
-
-    if (!searchResponse.ok) {
-      console.warn('Failed to search for team');
-      return null;
-    }
-
-    const searchData = await searchResponse.json();
-    console.log('Team search response:', JSON.stringify(searchData, null, 2));
-
-    const teamResults = searchData.results?.find((r: any) => r.type === 'team');
-
-    if (!teamResults || !teamResults.contents || teamResults.contents.length === 0) {
-      console.warn(`No team found for: ${teamName}`);
-      console.warn('Available result types:', searchData.results?.map((r: any) => r.type));
-      return null;
-    }
-
-    console.log('Team results:', JSON.stringify(teamResults.contents[0], null, 2));
-
-    // Extract team ID from the first result
-    const teamUid = teamResults.contents[0].uid;
-    const teamId = teamUid?.split('~t:')[1];
-
-    if (!teamId) {
-      console.warn('Could not extract team ID from uid:', teamUid);
-      return null;
-    }
-
-    console.log(`Found team ID: ${teamId} for ${teamName}`);
-
-    // Fetch the team's schedule
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonth = now.getMonth();
-    const season = (currentMonth <= 1) ? currentYear - 1 : currentYear;
-
-    const scheduleUrl = `/api/espn/teams/${teamId}/schedule?season=${season}`;
-    const scheduleResponse = await fetch(scheduleUrl);
-
-    if (!scheduleResponse.ok) {
-      console.warn('Failed to fetch team schedule');
-      return null;
-    }
-
-    const scheduleData = await scheduleResponse.json();
-    const events = scheduleData.events || [];
-
-    console.log('=== SCHEDULE API RESPONSE ===');
-    console.log(`Total events in schedule: ${events.length}`);
-    if (events.length > 0) {
-      console.log('Sample event structure:', JSON.stringify(events[0], null, 2));
-      console.log('All event IDs and statuses:', events.map((e: any) => ({
-        id: e.id,
-        date: e.date || e.competitions?.[0]?.date,
-        completed: e.competitions?.[0]?.status?.type?.completed,
-        state: e.competitions?.[0]?.status?.type?.state,
-        description: e.competitions?.[0]?.status?.type?.description
-      })));
-    }
-
-    if (events.length === 0) {
-      console.warn('No games found in schedule');
-      return null;
-    }
-
-    // Filter for completed or in-progress games
-    const eligibleGames = events.filter((event: any) => {
-      const status = event.competitions?.[0]?.status?.type;
-      return status?.completed === true || status?.state === 'in';
-    });
-
-    console.log(`Eligible games (completed or in-progress): ${eligibleGames.length}`);
-    if (eligibleGames.length > 0) {
-      console.log('Eligible game IDs:', eligibleGames.map((e: any) => e.id));
-    }
-
-    if (eligibleGames.length === 0) {
-      console.warn('No completed or in-progress games found');
-      return null;
-    }
-
-    // Sort by date descending to get most recent
-    eligibleGames.sort((a: any, b: any) => {
-      const dateA = new Date(a.date || a.competitions?.[0]?.date);
-      const dateB = new Date(b.date || b.competitions?.[0]?.date);
-      return dateB.getTime() - dateA.getTime();
-    });
-
-    const mostRecentGame = eligibleGames[0];
-    const eventId = mostRecentGame.id;
-    const gameDate = mostRecentGame.date || mostRecentGame.competitions?.[0]?.date;
-    const gameStatus = mostRecentGame.competitions?.[0]?.status?.type;
-
-    console.log(`Most recent eligible game: ${eventId} on ${gameDate} (completed: ${gameStatus?.completed}, state: ${gameStatus?.state})`);
-    return eventId;
-  } catch (error) {
-    console.error('Error getting most recent game:', error);
-    return null;
-  }
-}
-
-/**
- * Fetch player stats from ESPN's API
- */
-async function getPlayerStats(espnId: string, position: string, teamName?: string): Promise<PlayerStats | null> {
-  try {
-    // If we have a team name, try to get the most recent game event ID with status info
-    let targetEventId: string | null = null;
-    if (teamName) {
-      targetEventId = await getMostRecentGameEventId(teamName);
-      if (targetEventId) {
-        console.log(`Target event ID from schedule: ${targetEventId}`);
-      }
-    }
-
-    // Try postseason first (seasontype=3)
-    console.log(`Trying to fetch postseason stats for player ${espnId}`);
-    let gamelogUrl = `/api/espn/player/${espnId}?endpoint=gamelog&seasontype=3`;
-    let response = await fetch(gamelogUrl);
-
-    let data: any = null;
-    let isPostseason = false;
-
-    if (response.ok) {
-      data = await response.json();
-      // Check if there are any events in the postseason data
-      const hasEvents = data?.seasonTypes?.[0]?.categories?.[0]?.events?.length > 0 ||
-                       (data?.events && Object.keys(data.events).length > 0);
-
-      if (hasEvents) {
-        console.log('Found postseason stats');
-        isPostseason = true;
-      } else {
-        console.log('No postseason games found, trying regular season');
-        data = null;
-      }
-    }
-
-    // If no postseason data, try regular season (seasontype=2)
-    if (!data) {
-      console.log(`Fetching regular season stats for player ${espnId}`);
-      gamelogUrl = `/api/espn/player/${espnId}?endpoint=gamelog&seasontype=2`;
-      response = await fetch(gamelogUrl);
-
-      if (!response.ok) {
-        console.warn(`Gamelog API returned status: ${response.status}`);
-        // Try alternative endpoint
-        return await getPlayerStatsAlternative(espnId, position);
-      }
-
-      data = await response.json();
-    }
-
-    console.log(`Using ${isPostseason ? 'postseason' : 'regular season'} data`);
-
-    // Parse the most recent game stats, passing the target event ID if we have one
-    return parseGamelogStats(data, position, isPostseason, targetEventId);
-  } catch (error) {
-    console.error('Error fetching player stats:', error);
-    // Try alternative endpoint
-    return await getPlayerStatsAlternative(espnId, position);
-  }
-}
-
-/**
- * Alternative method to fetch stats using player card endpoint
- */
-async function getPlayerStatsAlternative(espnId: string, position: string): Promise<PlayerStats | null> {
-  try {
-    // Use our API route to avoid CORS issues
-    const playerUrl = `/api/espn/player/${espnId}?endpoint=player`;
-
-    console.log(`Trying alternative endpoint: ${playerUrl}`);
-
-    const response = await fetch(playerUrl);
-    if (!response.ok) {
-      throw new Error(`ESPN player API returned status: ${response.status}`);
-    }
-
-    const data = await response.json();
-    console.log('Player response structure:', JSON.stringify(data, null, 2));
-
-    // Try to extract stats from player data
-    return parsePlayerCardStats(data, position);
-  } catch (error) {
-    console.error('Error fetching from alternative endpoint:', error);
-    return null;
-  }
-}
-
-/**
- * Parse stats from gamelog endpoint
- */
-function parseGamelogStats(data: any, position: string, isPostseason: boolean = false, targetEventId: string | null = null): PlayerStats {
-  const stats: PlayerStats = {};
-
-  try {
-    // Get stat names and labels from the top level
-    const names = data?.names || [];
-    const labels = data?.labels || [];
-
-    if (names.length === 0) {
-      console.warn('No stat names found in gamelog');
-      return stats;
-    }
-
-    console.log(`Parsing ${isPostseason ? 'postseason' : 'regular season'} gamelog data`);
-
-    // Navigate to the actual game stats in seasonTypes
-    const seasonTypes = data?.seasonTypes;
-    if (!seasonTypes || !Array.isArray(seasonTypes) || seasonTypes.length === 0) {
-      console.warn('No seasonTypes found in gamelog');
-      return stats;
-    }
-
-    // Get the first season type (should be the one we requested)
-    const currentSeason = seasonTypes[0];
-    const categories = currentSeason?.categories;
-
-    if (!categories || !Array.isArray(categories) || categories.length === 0) {
-      console.warn('No categories found in season data');
-      return stats;
-    }
-
-    // Get the events from the first category
-    const eventCategory = categories.find((cat: any) => cat.type === 'event');
-    if (!eventCategory || !eventCategory.events || !Array.isArray(eventCategory.events) || eventCategory.events.length === 0) {
-      console.warn('No events found in category');
-      return stats;
-    }
-
-    console.log(`Found ${eventCategory.events.length} games in ${isPostseason ? 'postseason' : 'regular season'}`);
-
-    // If we have a target event ID from the schedule (with status info), use that
-    if (targetEventId) {
-      console.log(`Looking for target event ID: ${targetEventId}`);
-      const targetEvent = eventCategory.events.find((e: any) => e.eventId === targetEventId);
-
-      if (targetEvent) {
-        console.log(`Found target event in gamelog data: ${targetEventId}`);
-        const gameStats = targetEvent?.stats || [];
-
-        console.log('Stat names:', names.join(', '));
-        console.log('Game stats values:', gameStats.join(', '));
-
-        // Build stats list and return
-        const statsList: any[] = [];
-        names.forEach((name: string, index: number) => {
-          statsList.push({
-            name: name,
-            abbreviation: labels[index],
-            value: gameStats[index]
-          });
-        });
-
-        return parseStatsForPosition(statsList, position);
-      } else {
-        console.warn(`Target event ${targetEventId} not found in gamelog, falling back to sorting`);
-      }
-    }
-
-    // Fallback: Sort by event ID (higher = more recent)
-    const sortedEvents = [...eventCategory.events].sort((a: any, b: any) => {
-      return String(b.eventId).localeCompare(String(a.eventId));
-    });
-
-    console.log('Top 3 events by ID:', sortedEvents.slice(0, 3).map((e: any) => ({
-      eventId: e.eventId
-    })));
-
-    const latestGameStats = sortedEvents[0];
-    const gameStats = latestGameStats?.stats || [];
-
-    console.log(`Using event ID: ${latestGameStats.eventId}`);
-    console.log('Stat names:', names.join(', '));
-    console.log('Game stats values:', gameStats.join(', '));
-
-    // Build a list of stat objects that parseStatsForPosition can use
-    const statsList: any[] = [];
-    names.forEach((name: string, index: number) => {
-      statsList.push({
-        name: name,
-        abbreviation: labels[index],
-        value: gameStats[index]
-      });
-    });
-
-    console.log(`Parsed ${statsList.length} stats for latest game`);
-
-    // Use the existing parseStatsForPosition function with our stats list
-    return parseStatsForPosition(statsList, position);
-  } catch (error) {
-    console.error('Error parsing gamelog stats:', error);
-    return stats;
-  }
-}
-
-/**
- * Parse stats from player card endpoint
- */
-function parsePlayerCardStats(data: any, position: string): PlayerStats {
-  const stats: PlayerStats = {};
-
-  try {
-    // Player card might have statistics in different locations
-    const statistics = data?.statistics;
-    console.log('Statistics found:', !!statistics);
-
-    // This is a placeholder - we'll need to see the actual structure
-    // to properly parse it
-    return stats;
-  } catch (error) {
-    console.error('Error parsing player card stats:', error);
-    return stats;
-  }
-}
-
-/**
- * Parse ESPN stats data based on player position
- * Can accept either a stats list or the full data object
- */
-function parseStatsForPosition(dataOrStatsList: any, position: string): PlayerStats {
-  const stats: PlayerStats = {};
-
-  try {
-    let statsList: any[] = [];
-
-    // Check if we received a stats list or full data object
-    if (Array.isArray(dataOrStatsList)) {
-      // Already a stats list
-      statsList = dataOrStatsList;
-      console.log(`Using provided stats list with ${statsList.length} items`);
-    } else {
-      // Full data object - extract stats
-      const splits = dataOrStatsList?.splits?.categories;
-
-      if (!splits || !Array.isArray(splits)) {
-        console.warn('No stats categories found in ESPN response');
-        return stats;
-      }
-
-      console.log(`Found ${splits.length} stat categories`);
-
-      // Collect all stats from different categories
-      for (const category of splits) {
-        if (category.stats && Array.isArray(category.stats)) {
-          console.log(`Category: ${category.name}, Stats count: ${category.stats.length}`);
-          statsList = statsList.concat(category.stats);
-        }
-      }
-
-      if (statsList.length === 0) {
-        console.warn('No stats found in any category');
-        return stats;
-      }
-
-      console.log(`Total stats collected: ${statsList.length}`);
-    }
-
-    console.log('Available stat names:', statsList.map(s => s.name || s.abbreviation).join(', '));
-
-    // Parse based on position
-    switch (position) {
-      case 'QB':
-        stats.touchdowns = findStat(statsList, ['passingTouchdowns', 'touchdowns', 'passTD', 'passTDs']);
-        stats.yards = findStat(statsList, ['passingYards', 'passYds', 'yards', 'passYards']);
-        stats.interceptions = findStat(statsList, ['interceptions', 'int', 'passInt', 'INTs']);
-        stats.completions = findStat(statsList, ['completions', 'comp', 'passComp', 'completions/attempts']);
-        stats.rushingTouchdowns = findStat(statsList, ['rushingTouchdowns', 'rushTD', 'rushTDs']);
-        stats.rushingYards = findStat(statsList, ['rushingYards', 'rushYds', 'rushYards']);
-        stats.rushingAttempts = findStat(statsList, ['rushingAttempts', 'rushAtt', 'attempts', 'att', 'carries']);
-        break;
-
-      case 'RB':
-        stats.touchdowns = findStat(statsList, ['rushingTouchdowns', 'touchdowns', 'rushTD', 'rushTDs']);
-        stats.rushingYards = findStat(statsList, ['rushingYards', 'rushYds', 'yards', 'rushYards']);
-        stats.rushingAttempts = findStat(statsList, ['rushingAttempts', 'rushAtt', 'attempts', 'att', 'carries']);
-        stats.receivingTouchdowns = findStat(statsList, ['receivingTouchdowns', 'recTD', 'recTDs']);
-        stats.receivingYards = findStat(statsList, ['receivingYards', 'recYds', 'recYards']);
-        stats.receptions = findStat(statsList, ['receptions', 'rec', 'catches']);
-        stats.fumblesLost = findStat(statsList, ['fumblesLost', 'fumLost', 'FL']);
-        break;
-
-      case 'WR':
-      case 'TE':
-        stats.touchdowns = findStat(statsList, ['receivingTouchdowns', 'touchdowns', 'recTD', 'recTDs']);
-        stats.receivingYards = findStat(statsList, ['receivingYards', 'recYds', 'yards', 'recYards']);
-        stats.receptions = findStat(statsList, ['receptions', 'rec', 'catches']);
-        stats.rushingTouchdowns = findStat(statsList, ['rushingTouchdowns', 'rushTD', 'rushTDs']);
-        stats.rushingYards = findStat(statsList, ['rushingYards', 'rushYds', 'rushYards']);
-        stats.rushingAttempts = findStat(statsList, ['rushingAttempts', 'rushAtt', 'attempts', 'att', 'carries']);
-        stats.fumblesLost = findStat(statsList, ['fumblesLost', 'fumLost', 'FL']);
-        break;
-
-      case 'K':
-        stats.pat = findStat(statsList, ['extraPointsMade', 'pat', 'xpm', 'XPMade', 'extraPoints']);
-        stats.fg = findStat(statsList, ['fieldGoalsMade', 'fgm', 'FGMade', 'fieldGoals']);
-        const fgMissed = findStat(statsList, ['fieldGoalsMissed', 'fgMiss']);
-        const patMissed = findStat(statsList, ['extraPointsMissed', 'xpMiss']);
-        stats.fgMisses = (fgMissed || 0) + (patMissed || 0);
-        break;
-    }
-
-    console.log(`Parsed stats for ${position}:`, stats);
-  } catch (error) {
-    console.error('Error parsing stats:', error);
+export async function getGameForRound(
+  round: string,
+  teamName: string | undefined,
+  teamAbbr: string | undefined,
+  seasonYear: number = getNflSeasonYear()
+): Promise<RoundGame> {
+  const week = ESPN_POSTSEASON_WEEK[round];
+  if (!week) {
+    throw new Error(`Unknown playoff round "${round}".`);
   }
 
-  return stats;
-}
-
-/**
- * Helper function to find a stat by name from the stats array
- */
-function findStat(statsList: any[], possibleNames: string[]): number | undefined {
-  for (const name of possibleNames) {
-    const stat = statsList.find((s: any) => {
-      const statName = s.name?.toLowerCase() || '';
-      const statAbbr = s.abbreviation?.toLowerCase() || '';
-      const searchName = name.toLowerCase();
-
-      return statName === searchName ||
-             statAbbr === searchName ||
-             statName.includes(searchName) ||
-             statAbbr.includes(searchName);
-    });
-
-    if (stat && stat.value !== undefined && stat.value !== null) {
-      const value = parseFloat(stat.value);
-      if (!isNaN(value)) {
-        console.log(`Found stat ${name}: ${value}`);
-        return value;
-      }
-    }
+  const label = teamAbbr || teamName || 'this team';
+  const scoreboard = await fetchJson(
+    `/api/espn/scoreboard?seasontype=3&week=${week}&dates=${seasonYear}`
+  );
+  if (!scoreboard) {
+    throw new Error(`Could not load the ${round} schedule from ESPN. Please try again or enter scores manually.`);
   }
 
-  return undefined;
-}
+  const wantedName = teamName?.toLowerCase().trim();
+  const wantedAbbr = teamAbbr
+    ? (SLEEPER_TO_ESPN_ABBR[teamAbbr.toUpperCase()] || teamAbbr).toUpperCase()
+    : undefined;
 
-/**
- * Main function to search for a player and fetch their stats
- * This is called when the user clicks "Auto-fill" in the score modal
- */
-export async function searchPlayerStats(
-  playerName: string,
-  position: string,
-  teamName?: string
-): Promise<PlayerStats | null> {
-  try {
-    console.log(`=== Starting search for ${playerName} (${position})${teamName ? ` - ${teamName}` : ''} ===`);
+  for (const event of scoreboard.events || []) {
+    // Only real postseason games for the requested week (guards against ESPN
+    // returning a different week/season than we asked for).
+    if (event.season?.type !== undefined && event.season.type !== 3) continue;
+    if (event.week?.number !== undefined && event.week.number !== week) continue;
 
-    // For kicker positions, use the dedicated kicker service
-    if (position === 'K') {
-      console.log('Using kicker service for K position');
-      return await fetchKickerStats(playerName);
-    }
-
-    // For players, use the standard search flow
-    const espnId = await findPlayerByName(playerName, teamName);
-
-    if (!espnId) {
-      throw new Error(
-        `Could not find player "${playerName}" in ESPN database. Please enter scores manually.`
+    const competition = event.competitions?.[0];
+    const competitor = (competition?.competitors || []).find((c: any) => {
+      const t = c.team || {};
+      return (
+        (wantedName && t.displayName?.toLowerCase() === wantedName) ||
+        (wantedAbbr && t.abbreviation?.toUpperCase() === wantedAbbr)
       );
-    }
+    });
+    if (!competitor) continue;
 
-    console.log(`Found ESPN ID: ${espnId} for ${playerName}`);
-
-    // Then fetch their stats, passing the team name for schedule lookup
-    const stats = await getPlayerStats(espnId, position, teamName);
-
-    if (!stats || Object.keys(stats).length === 0) {
-      throw new Error(
-        `No recent game stats found for ${playerName}. This may be due to the playoff schedule reset. Please enter scores manually.`
-      );
-    }
-
-    console.log(`=== Successfully fetched stats for ${playerName} ===`);
-    return stats;
-  } catch (error) {
-    // Re-throw error without logging to avoid Next.js error overlay
-    // The error will be caught and displayed as a toast in the UI
-    throw error;
+    const status = competition?.status?.type || event.status?.type || {};
+    return {
+      eventId: String(event.id),
+      state: status.state || 'pre',
+      detail: status.shortDetail || status.detail || status.description || '',
+      name: event.name || '',
+      espnTeamId: String(competitor.team.id),
+      teamAbbr: competitor.team.abbreviation || label,
+    };
   }
+
+  throw new Error(
+    `No ${round} game for ${label}. They may have had a bye or been eliminated. Please enter scores manually or mark the player.`
+  );
+}
+
+/**
+ * Search ESPN for a player by name and return their athlete ID.
+ * Only used when the player has no stored espnId and isn't found by name in the box score.
+ */
+async function findEspnIdByName(playerName: string, teamName?: string): Promise<string | null> {
+  try {
+    const data = await fetchJson(`/api/espn/search?query=${encodeURIComponent(playerName)}`);
+    const contents: any[] =
+      data?.results?.find((r: any) => r.type === 'player')?.contents || [];
+    const nfl = contents.filter((r) => r.description?.toLowerCase() === 'nfl');
+    const wanted = normalizeName(playerName);
+    const team = teamName?.toLowerCase().trim();
+
+    const match =
+      nfl.find((r) => normalizeName(r.displayName || '') === wanted && (!team || r.subtitle?.toLowerCase().includes(team))) ||
+      nfl.find((r) => normalizeName(r.displayName || '') === wanted);
+
+    return match?.uid?.split('~a:')[1]?.split('~')[0] || null;
+  } catch (error) {
+    console.error('Error searching ESPN for player:', error);
+    return null;
+  }
+}
+
+/** Box-score sections for one athlete: { passing: { passingYards: "273", ... }, ... } */
+type AthleteSections = Record<string, Record<string, string>>;
+
+function collectAthleteSections(
+  teamBox: any,
+  matches: (athlete: any) => boolean
+): { sections: AthleteSections; athleteId?: string } {
+  const sections: AthleteSections = {};
+  let athleteId: string | undefined;
+
+  for (const section of teamBox?.statistics || []) {
+    const keys: string[] = section.keys || [];
+    const entry = (section.athletes || []).find((a: any) => matches(a.athlete || {}));
+    if (!entry) continue;
+    athleteId = athleteId || String(entry.athlete.id);
+    const values: Record<string, string> = {};
+    keys.forEach((key, i) => {
+      values[key] = entry.stats?.[i];
+    });
+    sections[section.name] = values;
+  }
+
+  return { sections, athleteId };
+}
+
+function num(value: string | undefined): number {
+  const parsed = parseFloat(value ?? '');
+  return isNaN(parsed) ? 0 : parsed;
+}
+
+/** Parse "made/attempts" strings such as "28/35". */
+function madeAttempts(value: string | undefined): [number, number] {
+  const [made, attempts] = String(value ?? '').split('/');
+  return [num(made), num(attempts)];
+}
+
+function mapSkillPlayerStats(sections: AthleteSections, position: string): PlayerStats {
+  const passing = sections.passing || {};
+  const rushing = sections.rushing || {};
+  const receiving = sections.receiving || {};
+  const fumbles = sections.fumbles || {};
+
+  const rushingStats = {
+    rushingTouchdowns: num(rushing.rushingTouchdowns),
+    rushingYards: num(rushing.rushingYards),
+    rushingAttempts: num(rushing.rushingAttempts),
+  };
+  const fumblesLost = num(fumbles.fumblesLost);
+
+  switch (position) {
+    case 'QB':
+      return {
+        touchdowns: num(passing.passingTouchdowns),
+        yards: num(passing.passingYards),
+        // The "interceptions" section is defensive INTs; thrown INTs live under passing.
+        interceptions: num(passing.interceptions),
+        completions: madeAttempts(passing['completions/passingAttempts'])[0],
+        ...rushingStats,
+        fumblesLost,
+      };
+    case 'RB':
+      return {
+        touchdowns: rushingStats.rushingTouchdowns,
+        rushingYards: rushingStats.rushingYards,
+        rushingAttempts: rushingStats.rushingAttempts,
+        receivingTouchdowns: num(receiving.receivingTouchdowns),
+        receivingYards: num(receiving.receivingYards),
+        receptions: num(receiving.receptions),
+        fumblesLost,
+      };
+    case 'WR':
+    case 'TE':
+      return {
+        touchdowns: num(receiving.receivingTouchdowns),
+        receivingYards: num(receiving.receivingYards),
+        receptions: num(receiving.receptions),
+        ...rushingStats,
+        fumblesLost,
+      };
+    default:
+      return {};
+  }
+}
+
+function mapKickerStats(
+  sections: AthleteSections,
+  summary: any,
+  espnTeamId: string,
+  playerName: string
+): PlayerStats {
+  const kicking = sections.kicking || {};
+  const [fg, fgAttempts] = madeAttempts(kicking['fieldGoalsMade/fieldGoalAttempts']);
+  const [pat, patAttempts] = madeAttempts(kicking['extraPointsMade/extraPointAttempts']);
+
+  // Individual FG distances come from the scoring plays, e.g. "C.Boswell 56 yard field goal is GOOD".
+  const lastName = normalizeName(playerName).split(' ').pop() || '';
+  const fgYardages: number[] = [];
+  for (const play of summary?.scoringPlays || []) {
+    if (play.team?.id !== undefined && String(play.team.id) !== espnTeamId) continue;
+    const text: string = play.text || '';
+    if (!lastName || !normalizeName(text).includes(lastName)) continue;
+    const match = text.match(/(\d+)\s*(?:yard|yd)s?\s+field\s+goal/i);
+    if (match) fgYardages.push(parseInt(match[1], 10));
+  }
+
+  if (fgYardages.length !== fg) {
+    console.warn(`FG count mismatch for ${playerName}: box score says ${fg}, found ${fgYardages.length} yardages`);
+  }
+
+  return {
+    fg,
+    pat,
+    fgMisses: (fgAttempts - fg) + (patAttempts - pat),
+    fgYardages,
+  };
+}
+
+/**
+ * Main function: fetch a player's stats for one playoff round.
+ * Called when the user clicks "Auto-fill" for a score.
+ */
+export async function searchPlayerStats({
+  playerName,
+  position,
+  round,
+  teamName,
+  team,
+  espnId,
+  seasonYear,
+}: SearchPlayerStatsParams): Promise<PlayerStatsResult> {
+  if (!['QB', 'RB', 'WR', 'TE', 'K'].includes(position)) {
+    throw new Error(`Auto-fill isn't available for ${position}. Please enter scores manually.`);
+  }
+
+  const game = await getGameForRound(round, teamName, team, seasonYear);
+
+  if (game.state === 'pre') {
+    throw new Error(
+      `Game not started: ${game.teamAbbr}'s ${round} game (${game.name}) hasn't kicked off yet${game.detail ? ` (${game.detail})` : ''}.`
+    );
+  }
+
+  const summary = await fetchJson(`/api/espn/game/${game.eventId}/summary`);
+  const teamBox = (summary?.boxscore?.players || []).find(
+    (t: any) => String(t.team?.id) === game.espnTeamId
+  );
+  if (!teamBox) {
+    throw new Error(`ESPN has no box score yet for ${game.teamAbbr}'s ${round} game. Please try again later.`);
+  }
+
+  const wantedName = normalizeName(playerName);
+  let { sections, athleteId } = collectAthleteSections(teamBox, (a) =>
+    espnId ? String(a.id) === String(espnId) : normalizeName(a.displayName || '') === wantedName
+  );
+
+  // Stored ID didn't match (or there was none and the name didn't match): try by name, then ESPN search.
+  if (!athleteId && espnId) {
+    ({ sections, athleteId } = collectAthleteSections(
+      teamBox,
+      (a) => normalizeName(a.displayName || '') === wantedName
+    ));
+  }
+  if (!athleteId) {
+    const searchedId = await findEspnIdByName(playerName, teamName);
+    if (searchedId) {
+      ({ sections, athleteId } = collectAthleteSections(teamBox, (a) => String(a.id) === searchedId));
+    }
+  }
+
+  if (!athleteId) {
+    throw new Error(
+      `${playerName} has no stats in ${game.teamAbbr}'s ${round} game (${game.name}). They may have been inactive. Please enter scores manually.`
+    );
+  }
+
+  const stats =
+    position === 'K'
+      ? mapKickerStats(sections, summary, game.espnTeamId, playerName)
+      : mapSkillPlayerStats(sections, position);
+
+  console.log(`${round} stats for ${playerName} from event ${game.eventId} (${game.detail}):`, stats);
+  return { stats, game };
 }
