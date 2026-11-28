@@ -1,0 +1,3893 @@
+{
+  "season": "2025-26",
+  "exportedFrom": "production",
+  "note": "Final standings use the app's rule: overall = sum of each round's scores, skipping disabled players.",
+  "standings": [
+    {
+      "team": "Connor",
+      "budget": 100,
+      "total": 184,
+      "roundTotals": {
+        "Wild Card": 36,
+        "Divisional": 41,
+        "Conference": 87,
+        "Superbowl": 20
+      },
+      "roster": [
+        {
+          "pick": 3,
+          "player": "Sam Darnold",
+          "position": "QB",
+          "nflTeam": "Seattle Seahawks",
+          "cost": 21,
+          "rounds": {
+            "Wild Card": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "notPlaying"
+            },
+            "Divisional": {
+              "score": 10,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "yards": "124",
+                "interceptions": "0",
+                "completions": "12",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Conference": {
+              "score": 29,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "3",
+                "yards": "346",
+                "interceptions": "0",
+                "completions": "25",
+                "rushingTouchdowns": "0",
+                "rushingYards": "9",
+                "rushingAttempts": "3",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 14,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "yards": "202",
+                "interceptions": "0",
+                "completions": "19",
+                "rushingTouchdowns": "0",
+                "rushingYards": "5",
+                "rushingAttempts": "2",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            }
+          }
+        },
+        {
+          "pick": 4,
+          "player": "Kenneth Gainwell",
+          "position": "RB",
+          "nflTeam": "Pittsburgh Steelers",
+          "cost": 1,
+          "rounds": {
+            "Wild Card": {
+              "score": 9,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "20",
+                "rushingAttempts": "6",
+                "receivingTouchdowns": "0",
+                "receivingYards": "26",
+                "receptions": "4",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 1,
+          "player": "Jaxon Smith-Njigba",
+          "position": "WR",
+          "nflTeam": "Seattle Seahawks",
+          "cost": 43,
+          "rounds": {
+            "Wild Card": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "notPlaying"
+            },
+            "Divisional": {
+              "score": 10,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "19",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 31,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "153",
+                "receptions": "10",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 6,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "27",
+                "receptions": "4",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            }
+          }
+        },
+        {
+          "pick": 2,
+          "player": "Davante Adams",
+          "position": "WR",
+          "nflTeam": "Los Angeles Rams",
+          "cost": 27,
+          "rounds": {
+            "Wild Card": {
+              "score": 12,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "72",
+                "receptions": "5",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 4,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "24",
+                "receptions": "2",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 18,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "89",
+                "receptions": "4",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 6,
+          "player": "Colby Parkinson",
+          "position": "TE",
+          "nflTeam": "Los Angeles Rams",
+          "cost": 7,
+          "rounds": {
+            "Wild Card": {
+              "score": 11,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "34",
+                "receptions": "2",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 8,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "56",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 9,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "62",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 5,
+          "player": "Eddy Pineiro",
+          "position": "K",
+          "nflTeam": "San Francisco 49ers",
+          "cost": 1,
+          "rounds": {
+            "Wild Card": {
+              "score": 4,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "2",
+                "fg": "1",
+                "fgMisses": "1",
+                "fgYardages": [
+                  "36"
+                ]
+              }
+            },
+            "Divisional": {
+              "score": 9,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "0",
+                "fg": "2",
+                "fgMisses": "0",
+                "fgYardages": [
+                  "40",
+                  "56"
+                ]
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        }
+      ],
+      "place": 1
+    },
+    {
+      "team": "Vince",
+      "budget": 100,
+      "total": 179,
+      "roundTotals": {
+        "Wild Card": 90,
+        "Divisional": 55,
+        "Conference": 13,
+        "Superbowl": 21
+      },
+      "roster": [
+        {
+          "pick": 3,
+          "player": "Brock Purdy",
+          "position": "QB",
+          "nflTeam": "San Francisco 49ers",
+          "cost": 30,
+          "rounds": {
+            "Wild Card": {
+              "score": 19,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "2",
+                "yards": "262",
+                "interceptions": "2",
+                "completions": "18",
+                "rushingTouchdowns": "0",
+                "rushingYards": "24",
+                "rushingAttempts": "9",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Divisional": {
+              "score": 10,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "yards": "140",
+                "interceptions": "1",
+                "completions": "15",
+                "rushingTouchdowns": "0",
+                "rushingYards": "37",
+                "rushingAttempts": "5",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 1,
+          "player": "Saquon Barkley",
+          "position": "RB",
+          "nflTeam": "Philadelphia Eagles",
+          "cost": 32,
+          "rounds": {
+            "Wild Card": {
+              "score": 20,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "106",
+                "rushingAttempts": "26",
+                "receivingTouchdowns": "0",
+                "receivingYards": "25",
+                "receptions": "3",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 2,
+          "player": "Rhamondre Stevenson",
+          "position": "RB",
+          "nflTeam": "New England Patriots",
+          "cost": 14,
+          "rounds": {
+            "Wild Card": {
+              "score": 17,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "53",
+                "rushingAttempts": "10",
+                "receivingTouchdowns": "0",
+                "receivingYards": "75",
+                "receptions": "3",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 15,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "70",
+                "rushingAttempts": "16",
+                "receivingTouchdowns": "0",
+                "receivingYards": "11",
+                "receptions": "4",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 12,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "71",
+                "rushingAttempts": "25",
+                "receivingTouchdowns": "0",
+                "receivingYards": "0",
+                "receptions": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 18,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "23",
+                "rushingAttempts": "7",
+                "receivingTouchdowns": "1",
+                "receivingYards": "40",
+                "receptions": "5",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            }
+          }
+        },
+        {
+          "pick": 4,
+          "player": "Kayshon Boutte",
+          "position": "WR",
+          "nflTeam": "New England Patriots",
+          "cost": 9,
+          "rounds": {
+            "Wild Card": {
+              "score": 10,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "66",
+                "receptions": "4",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 16,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "75",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 1,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "6",
+                "receptions": "1",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 3,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "21",
+                "receptions": "1",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            }
+          }
+        },
+        {
+          "pick": 5,
+          "player": "Christian Watson",
+          "position": "WR",
+          "nflTeam": "Green Bay Packers",
+          "cost": 2,
+          "rounds": {
+            "Wild Card": {
+              "score": 12,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "36",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 6,
+          "player": "Matt Prater",
+          "position": "K",
+          "nflTeam": "Buffalo Bills",
+          "cost": 13,
+          "rounds": {
+            "Wild Card": {
+              "score": 12,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "3",
+                "fg": "2",
+                "fgMisses": "0",
+                "fgYardages": [
+                  "50",
+                  "47"
+                ]
+              }
+            },
+            "Divisional": {
+              "score": 14,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "3",
+                "fg": "3",
+                "fgMisses": "0",
+                "fgYardages": [
+                  "33",
+                  "31",
+                  "50"
+                ]
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        }
+      ],
+      "place": 2
+    },
+    {
+      "team": "Peter",
+      "budget": 100,
+      "total": 176,
+      "roundTotals": {
+        "Wild Card": 80,
+        "Divisional": 45,
+        "Conference": 45,
+        "Superbowl": 6
+      },
+      "roster": [
+        {
+          "pick": 1,
+          "player": "Matthew Stafford",
+          "position": "QB",
+          "nflTeam": "Los Angeles Rams",
+          "cost": 46,
+          "rounds": {
+            "Wild Card": {
+              "score": 24,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "3",
+                "yards": "304",
+                "interceptions": "1",
+                "completions": "24",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "2",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Divisional": {
+              "score": 12,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "yards": "258",
+                "interceptions": "0",
+                "completions": "20",
+                "rushingTouchdowns": "0",
+                "rushingYards": "-1",
+                "rushingAttempts": "1",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Conference": {
+              "score": 30,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "3",
+                "yards": "374",
+                "interceptions": "0",
+                "completions": "22",
+                "rushingTouchdowns": "0",
+                "rushingYards": "16",
+                "rushingAttempts": "2",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 2,
+          "player": "D'Andre Swift",
+          "position": "RB",
+          "nflTeam": "Chicago Bears",
+          "cost": 16,
+          "rounds": {
+            "Wild Card": {
+              "score": 18,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "rushingYards": "54",
+                "rushingAttempts": "13",
+                "receivingTouchdowns": "0",
+                "receivingYards": "38",
+                "receptions": "2",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 10,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "76",
+                "rushingAttempts": "19",
+                "receivingTouchdowns": "0",
+                "receivingYards": "0",
+                "receptions": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 3,
+          "player": "Luther Burden III",
+          "position": "WR",
+          "nflTeam": "Chicago Bears",
+          "cost": 12,
+          "rounds": {
+            "Wild Card": {
+              "score": 7,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "42",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "-4",
+                "rushingAttempts": "1",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 5,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "24",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "1",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 6,
+          "player": "Keon Coleman",
+          "position": "WR",
+          "nflTeam": "Buffalo Bills",
+          "cost": 3,
+          "rounds": {
+            "Wild Card": {
+              "score": 4,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "36",
+                "receptions": "1",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 8,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "10",
+                "receptions": "1",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 5,
+          "player": "Hunter Henry",
+          "position": "TE",
+          "nflTeam": "New England Patriots",
+          "cost": 8,
+          "rounds": {
+            "Wild Card": {
+              "score": 15,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "64",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 1,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "5",
+                "receptions": "1",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 3,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "12",
+                "receptions": "2",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 6,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "31",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            }
+          }
+        },
+        {
+          "pick": 4,
+          "player": "Harrison Mevis",
+          "position": "K",
+          "nflTeam": "Los Angeles Rams",
+          "cost": 15,
+          "rounds": {
+            "Wild Card": {
+              "score": 12,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "4",
+                "fg": "2",
+                "fgYardages": [
+                  "46",
+                  "42"
+                ],
+                "fgMisses": "0"
+              }
+            },
+            "Divisional": {
+              "score": 9,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "2",
+                "fg": "2",
+                "fgMisses": "0",
+                "fgYardages": [
+                  "32",
+                  "42"
+                ]
+              }
+            },
+            "Conference": {
+              "score": 12,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "3",
+                "fg": "2",
+                "fgMisses": "0",
+                "fgYardages": [
+                  "44",
+                  "50"
+                ]
+              }
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        }
+      ],
+      "place": 3
+    },
+    {
+      "team": "JT",
+      "budget": 100,
+      "total": 164,
+      "roundTotals": {
+        "Wild Card": 110,
+        "Divisional": 20,
+        "Conference": 33,
+        "Superbowl": 1
+      },
+      "roster": [
+        {
+          "pick": 6,
+          "player": "Jordan Love",
+          "position": "QB",
+          "nflTeam": "Green Bay Packers",
+          "cost": 1,
+          "rounds": {
+            "Wild Card": {
+              "score": 32,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "4",
+                "yards": "323",
+                "interceptions": "0",
+                "completions": "24",
+                "rushingTouchdowns": "0",
+                "rushingYards": "11",
+                "rushingAttempts": "1",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 2,
+          "player": "Josh Jacobs",
+          "position": "RB",
+          "nflTeam": "Green Bay Packers",
+          "cost": 7,
+          "rounds": {
+            "Wild Card": {
+              "score": 9,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "55",
+                "rushingAttempts": "19",
+                "receivingTouchdowns": "0",
+                "receivingYards": "3",
+                "receptions": "1",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 1,
+          "player": "Puka Nacua",
+          "position": "WR",
+          "nflTeam": "Los Angeles Rams",
+          "cost": 48,
+          "rounds": {
+            "Wild Card": {
+              "score": 34,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "111",
+                "receptions": "10",
+                "rushingTouchdowns": "1",
+                "rushingYards": "14",
+                "rushingAttempts": "3",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 10,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "56",
+                "receptions": "5",
+                "rushingTouchdowns": "0",
+                "rushingYards": "6",
+                "rushingAttempts": "2",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 31,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "165",
+                "receptions": "9",
+                "rushingTouchdowns": "0",
+                "rushingYards": "4",
+                "rushingAttempts": "1",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 4,
+          "player": "Rome Odunze",
+          "position": "WR",
+          "nflTeam": "Chicago Bears",
+          "cost": 9,
+          "rounds": {
+            "Wild Card": {
+              "score": 6,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "44",
+                "receptions": "2",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 6,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "44",
+                "receptions": "2",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 3,
+          "player": "Dallas Goedert",
+          "position": "TE",
+          "nflTeam": "Philadelphia Eagles",
+          "cost": 14,
+          "rounds": {
+            "Wild Card": {
+              "score": 19,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "33",
+                "receptions": "4",
+                "rushingTouchdowns": "1",
+                "rushingYards": "1",
+                "rushingAttempts": "1",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 5,
+          "player": "Andy Borregales",
+          "position": "K",
+          "nflTeam": "New England Patriots",
+          "cost": 21,
+          "rounds": {
+            "Wild Card": {
+              "score": 10,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "1",
+                "fg": "3",
+                "fgMisses": "0",
+                "fgYardages": [
+                  "23",
+                  "35",
+                  "39"
+                ]
+              }
+            },
+            "Divisional": {
+              "score": 4,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "4",
+                "fg": "0",
+                "fgMisses": "0",
+                "fgYardages": []
+              }
+            },
+            "Conference": {
+              "score": 2,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "1",
+                "fg": "1",
+                "fgMisses": "2",
+                "fgYardages": [
+                  "23"
+                ]
+              }
+            },
+            "Superbowl": {
+              "score": 1,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "1",
+                "fg": "0",
+                "fgMisses": "0",
+                "fgYardages": []
+              }
+            }
+          }
+        }
+      ],
+      "place": 4
+    },
+    {
+      "team": "Cutter",
+      "budget": 100,
+      "total": 158,
+      "roundTotals": {
+        "Wild Card": 37,
+        "Divisional": 91,
+        "Conference": 25,
+        "Superbowl": 5
+      },
+      "roster": [
+        {
+          "pick": 1,
+          "player": "Bo Nix",
+          "position": "QB",
+          "nflTeam": "Denver Broncos",
+          "cost": 23,
+          "rounds": {
+            "Wild Card": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "notPlaying"
+            },
+            "Divisional": {
+              "score": 28,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "3",
+                "yards": "279",
+                "interceptions": "1",
+                "completions": "26",
+                "rushingTouchdowns": "0",
+                "rushingYards": "29",
+                "rushingAttempts": "12",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Conference": {
+              "score": 9,
+              "isDisabled": false,
+              "backupPlayerName": "Jarrett Stidham",
+              "scoreData": {
+                "touchdowns": "1",
+                "yards": "133",
+                "interceptions": "1",
+                "completions": "17",
+                "rushingTouchdowns": "0",
+                "rushingYards": "23",
+                "rushingAttempts": "4",
+                "twoPointConversions": "0",
+                "fumblesLost": "1"
+              }
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 3,
+          "player": "RJ Harvey",
+          "position": "RB",
+          "nflTeam": "Denver Broncos",
+          "cost": 22,
+          "rounds": {
+            "Wild Card": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "notPlaying"
+            },
+            "Divisional": {
+              "score": 12,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "20",
+                "rushingAttempts": "6",
+                "receivingTouchdowns": "0",
+                "receivingYards": "46",
+                "receptions": "5",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 11,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "37",
+                "rushingAttempts": "13",
+                "receivingTouchdowns": "0",
+                "receivingYards": "22",
+                "receptions": "4",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 2,
+          "player": "Stefon Diggs",
+          "position": "WR",
+          "nflTeam": "New England Patriots",
+          "cost": 20,
+          "rounds": {
+            "Wild Card": {
+              "score": 3,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "16",
+                "receptions": "2",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 14,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "40",
+                "receptions": "4",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 6,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "17",
+                "receptions": "5",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 5,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "31",
+                "receptions": "2",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            }
+          }
+        },
+        {
+          "pick": 4,
+          "player": "Parker Washington",
+          "position": "WR",
+          "nflTeam": "Jacksonville Jaguars",
+          "cost": 21,
+          "rounds": {
+            "Wild Card": {
+              "score": 23,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "107",
+                "receptions": "7",
+                "rushingTouchdowns": "0",
+                "rushingYards": "2",
+                "rushingAttempts": "2",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 5,
+          "player": "Dalton Kincaid",
+          "position": "TE",
+          "nflTeam": "Buffalo Bills",
+          "cost": 5,
+          "rounds": {
+            "Wild Card": {
+              "score": 11,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "28",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 20,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "83",
+                "receptions": "6",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 6,
+          "player": "Wil Lutz",
+          "position": "K",
+          "nflTeam": "Denver Broncos",
+          "cost": 8,
+          "rounds": {
+            "Wild Card": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "notPlaying"
+            },
+            "Divisional": {
+              "score": 17,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "3",
+                "fg": "4",
+                "fgMisses": "0",
+                "fgYardages": [
+                  "28",
+                  "50",
+                  "33",
+                  "23"
+                ]
+              }
+            },
+            "Conference": {
+              "score": -1,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "1",
+                "fg": "0",
+                "fgMisses": "2",
+                "fgYardages": []
+              }
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        }
+      ],
+      "place": 5
+    },
+    {
+      "team": "Rohan",
+      "budget": 100,
+      "total": 148,
+      "roundTotals": {
+        "Wild Card": 67,
+        "Divisional": 42,
+        "Conference": 20,
+        "Superbowl": 19
+      },
+      "roster": [
+        {
+          "pick": 2,
+          "player": "Drake Maye",
+          "position": "QB",
+          "nflTeam": "New England Patriots",
+          "cost": 41,
+          "rounds": {
+            "Wild Card": {
+              "score": 23,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "yards": "268",
+                "interceptions": "1",
+                "completions": "17",
+                "rushingTouchdowns": "0",
+                "rushingYards": "66",
+                "rushingAttempts": "10",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Divisional": {
+              "score": 16,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "3",
+                "yards": "179",
+                "interceptions": "1",
+                "completions": "16",
+                "rushingTouchdowns": "0",
+                "rushingYards": "10",
+                "rushingAttempts": "4",
+                "fumblesLost": "2",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 18,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "yards": "86",
+                "interceptions": "0",
+                "completions": "10",
+                "rushingTouchdowns": "1",
+                "rushingYards": "65",
+                "rushingAttempts": "10",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 16,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "2",
+                "yards": "240",
+                "interceptions": "2",
+                "completions": "22",
+                "rushingTouchdowns": "0",
+                "rushingYards": "37",
+                "rushingAttempts": "5",
+                "twoPointConversions": "0",
+                "fumblesLost": "2"
+              }
+            }
+          }
+        },
+        {
+          "pick": 4,
+          "player": "Zach Charbonnet",
+          "position": "RB",
+          "nflTeam": "Seattle Seahawks",
+          "cost": 9,
+          "rounds": {
+            "Wild Card": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "notPlaying"
+            },
+            "Divisional": {
+              "score": 3,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "20",
+                "rushingAttempts": "5",
+                "receivingTouchdowns": "0",
+                "receivingYards": "0",
+                "receptions": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "receivingTouchdowns": "0",
+                "receivingYards": "0",
+                "receptions": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 3,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "20",
+                "rushingAttempts": "5",
+                "receivingTouchdowns": "0",
+                "receivingYards": "0",
+                "receptions": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            }
+          }
+        },
+        {
+          "pick": 1,
+          "player": "A.J. Brown",
+          "position": "WR",
+          "nflTeam": "Philadelphia Eagles",
+          "cost": 22,
+          "rounds": {
+            "Wild Card": {
+              "score": 5,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "25",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 3,
+          "player": "Khalil Shakir",
+          "position": "WR",
+          "nflTeam": "Buffalo Bills",
+          "cost": 18,
+          "rounds": {
+            "Wild Card": {
+              "score": 20,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "82",
+                "receptions": "12",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 14,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "75",
+                "receptions": "7",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 6,
+          "player": "Tyler Higbee",
+          "position": "TE",
+          "nflTeam": "Los Angeles Rams",
+          "cost": 6,
+          "rounds": {
+            "Wild Card": {
+              "score": 6,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "45",
+                "receptions": "2",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 3,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "27",
+                "receptions": "1",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 2,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "12",
+                "receptions": "1",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 5,
+          "player": "Cairo Santos",
+          "position": "K",
+          "nflTeam": "Chicago Bears",
+          "cost": 4,
+          "rounds": {
+            "Wild Card": {
+              "score": 13,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "2",
+                "fg": "3",
+                "fgMisses": "0",
+                "fgYardages": [
+                  "27",
+                  "34",
+                  "51"
+                ]
+              }
+            },
+            "Divisional": {
+              "score": 6,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "2",
+                "fg": "1",
+                "fgMisses": "0",
+                "fgYardages": [
+                  "48"
+                ]
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        }
+      ],
+      "place": 6
+    },
+    {
+      "team": "Hunter",
+      "budget": 100,
+      "total": 147,
+      "roundTotals": {
+        "Wild Card": 80,
+        "Divisional": 57,
+        "Conference": 10,
+        "Superbowl": 0
+      },
+      "roster": [
+        {
+          "pick": 2,
+          "player": "Caleb Williams",
+          "position": "QB",
+          "nflTeam": "Chicago Bears",
+          "cost": 8,
+          "rounds": {
+            "Wild Card": {
+              "score": 24,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "2",
+                "yards": "361",
+                "interceptions": "2",
+                "completions": "24",
+                "rushingTouchdowns": "0",
+                "rushingYards": "20",
+                "rushingAttempts": "4",
+                "twoPointConversions": "1",
+                "fumblesLost": "0"
+              }
+            },
+            "Divisional": {
+              "score": 19,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "2",
+                "yards": "257",
+                "interceptions": "3",
+                "completions": "23",
+                "rushingTouchdowns": "0",
+                "rushingYards": "40",
+                "rushingAttempts": "5",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 1,
+          "player": "Christian McCaffrey",
+          "position": "RB",
+          "nflTeam": "San Francisco 49ers",
+          "cost": 38,
+          "rounds": {
+            "Wild Card": {
+              "score": 31,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "48",
+                "rushingAttempts": "15",
+                "receivingTouchdowns": "2",
+                "receivingYards": "66",
+                "receptions": "6",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 13,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "35",
+                "rushingAttempts": "11",
+                "receivingTouchdowns": "0",
+                "receivingYards": "39",
+                "receptions": "5",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 4,
+          "player": "DJ Moore",
+          "position": "WR",
+          "nflTeam": "Chicago Bears",
+          "cost": 12,
+          "rounds": {
+            "Wild Card": {
+              "score": 18,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "64",
+                "receptions": "6",
+                "rushingTouchdowns": "0",
+                "rushingYards": "-5",
+                "rushingAttempts": "1",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 16,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "52",
+                "receptions": "5",
+                "rushingTouchdowns": "0",
+                "rushingYards": "8",
+                "rushingAttempts": "1",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 5,
+          "player": "Courtland Sutton",
+          "position": "WR",
+          "nflTeam": "Denver Broncos",
+          "cost": 21,
+          "rounds": {
+            "Wild Card": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "notPlaying"
+            },
+            "Divisional": {
+              "score": 9,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "53",
+                "receptions": "4",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 10,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "17",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 3,
+          "player": "George Kittle",
+          "position": "TE",
+          "nflTeam": "San Francisco 49ers",
+          "cost": 15,
+          "rounds": {
+            "Wild Card": {
+              "score": 1,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "6",
+                "receptions": "1",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "notPlaying"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 6,
+          "player": "Chris Boswell",
+          "position": "K",
+          "nflTeam": "Pittsburgh Steelers",
+          "cost": 6,
+          "rounds": {
+            "Wild Card": {
+              "score": 6,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "0",
+                "fg": "2",
+                "fgMisses": "0",
+                "fgYardages": [
+                  "32",
+                  "35"
+                ]
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        }
+      ],
+      "place": 7
+    },
+    {
+      "team": "Alan",
+      "budget": 100,
+      "total": 123,
+      "roundTotals": {
+        "Wild Card": 70,
+        "Divisional": 38,
+        "Conference": 15,
+        "Superbowl": 0
+      },
+      "roster": [
+        {
+          "pick": 4,
+          "player": "C.J. Stroud",
+          "position": "QB",
+          "nflTeam": "Houston Texans",
+          "cost": 1,
+          "rounds": {
+            "Wild Card": {
+              "score": 10,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "yards": "250",
+                "interceptions": "1",
+                "completions": "21",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "1",
+                "twoPointConversions": "0",
+                "fumblesLost": "2"
+              }
+            },
+            "Divisional": {
+              "score": 7,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "yards": "212",
+                "interceptions": "4",
+                "completions": "20",
+                "rushingTouchdowns": "0",
+                "rushingYards": "11",
+                "rushingAttempts": "2",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 3,
+          "player": "Kyren Williams",
+          "position": "RB",
+          "nflTeam": "Los Angeles Rams",
+          "cost": 35,
+          "rounds": {
+            "Wild Card": {
+              "score": 16,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "57",
+                "rushingAttempts": "13",
+                "receivingTouchdowns": "1",
+                "receivingYards": "18",
+                "receptions": "2",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 31,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "2",
+                "rushingYards": "87",
+                "rushingAttempts": "21",
+                "receivingTouchdowns": "0",
+                "receivingYards": "30",
+                "receptions": "4",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 15,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "39",
+                "rushingAttempts": "10",
+                "receivingTouchdowns": "1",
+                "receivingYards": "22",
+                "receptions": "2",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 5,
+          "player": "Travis Etienne Jr.",
+          "position": "RB",
+          "nflTeam": "Jacksonville Jaguars",
+          "cost": 25,
+          "rounds": {
+            "Wild Card": {
+              "score": 23,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "67",
+                "rushingAttempts": "10",
+                "receivingTouchdowns": "1",
+                "receivingYards": "49",
+                "receptions": "5",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 1,
+          "player": "Nico Collins",
+          "position": "WR",
+          "nflTeam": "Houston Texans",
+          "cost": 21,
+          "rounds": {
+            "Wild Card": {
+              "score": 5,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "21",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "notPlaying"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 2,
+          "player": "Brian Thomas Jr.",
+          "position": "WR",
+          "nflTeam": "Jacksonville Jaguars",
+          "cost": 4,
+          "rounds": {
+            "Wild Card": {
+              "score": 10,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "21",
+                "receptions": "2",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 6,
+          "player": "Cam Little",
+          "position": "K",
+          "nflTeam": "Jacksonville Jaguars",
+          "cost": 14,
+          "rounds": {
+            "Wild Card": {
+              "score": 6,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "3",
+                "fg": "1",
+                "fgMisses": "1",
+                "fgYardages": [
+                  "43"
+                ]
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        }
+      ],
+      "place": 8
+    },
+    {
+      "team": "Julie",
+      "budget": 100,
+      "total": 118,
+      "roundTotals": {
+        "Wild Card": 64,
+        "Divisional": 28,
+        "Conference": 7,
+        "Superbowl": 19
+      },
+      "roster": [
+        {
+          "pick": 2,
+          "player": "Trevor Lawrence",
+          "position": "QB",
+          "nflTeam": "Jacksonville Jaguars",
+          "cost": 28,
+          "rounds": {
+            "Wild Card": {
+              "score": 22,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "3",
+                "yards": "207",
+                "interceptions": "2",
+                "completions": "18",
+                "rushingTouchdowns": "0",
+                "rushingYards": "31",
+                "rushingAttempts": "6",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 1,
+          "player": "James Cook III",
+          "position": "RB",
+          "nflTeam": "Buffalo Bills",
+          "cost": 37,
+          "rounds": {
+            "Wild Card": {
+              "score": 9,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "46",
+                "rushingAttempts": "15",
+                "receivingTouchdowns": "0",
+                "receivingYards": "5",
+                "receptions": "2",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 17,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "117",
+                "rushingAttempts": "24",
+                "receivingTouchdowns": "0",
+                "receivingYards": "24",
+                "receptions": "2",
+                "fumblesLost": "1",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 3,
+          "player": "DK Metcalf",
+          "position": "WR",
+          "nflTeam": "Pittsburgh Steelers",
+          "cost": 9,
+          "rounds": {
+            "Wild Card": {
+              "score": 6,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "42",
+                "receptions": "2",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 5,
+          "player": "Xavier Legette",
+          "position": "WR",
+          "nflTeam": "Carolina Panthers",
+          "cost": 2,
+          "rounds": {
+            "Wild Card": {
+              "score": 1,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "8",
+                "receptions": "1",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 6,
+          "player": "Romeo Doubs",
+          "position": "WR",
+          "nflTeam": "Green Bay Packers",
+          "cost": 4,
+          "rounds": {
+            "Wild Card": {
+              "score": 26,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "124",
+                "receptions": "8",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 4,
+          "player": "Jason Myers",
+          "position": "K",
+          "nflTeam": "Seattle Seahawks",
+          "cost": 20,
+          "rounds": {
+            "Wild Card": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "notPlaying"
+            },
+            "Divisional": {
+              "score": 11,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "5",
+                "fg": "2",
+                "fgYardages": [
+                  "31",
+                  "24"
+                ],
+                "fgMisses": "0"
+              }
+            },
+            "Conference": {
+              "score": 7,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "4",
+                "fg": "1",
+                "fgMisses": "0",
+                "fgYardages": [
+                  "27"
+                ]
+              }
+            },
+            "Superbowl": {
+              "score": 19,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "2",
+                "fg": "5",
+                "fgMisses": "0",
+                "fgYardages": [
+                  "33",
+                  "39",
+                  "41",
+                  "41",
+                  "26"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "place": 9
+    },
+    {
+      "team": "Luis",
+      "budget": 100,
+      "total": 112,
+      "roundTotals": {
+        "Wild Card": 30,
+        "Divisional": 37,
+        "Conference": 23,
+        "Superbowl": 22
+      },
+      "roster": [
+        {
+          "pick": 1,
+          "player": "Aaron Rodgers",
+          "position": "QB",
+          "nflTeam": "Pittsburgh Steelers",
+          "cost": 2,
+          "rounds": {
+            "Wild Card": {
+              "score": 4,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "yards": "146",
+                "interceptions": "1",
+                "completions": "17",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "1",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 4,
+          "player": "Kenneth Walker III",
+          "position": "RB",
+          "nflTeam": "Seattle Seahawks",
+          "cost": 25,
+          "rounds": {
+            "Wild Card": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "notPlaying"
+            },
+            "Divisional": {
+              "score": 37,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "3",
+                "rushingYards": "116",
+                "rushingAttempts": "19",
+                "receivingTouchdowns": "0",
+                "receivingYards": "29",
+                "receptions": "3",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 23,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "rushingYards": "65",
+                "rushingAttempts": "18",
+                "receivingTouchdowns": "0",
+                "receivingYards": "49",
+                "receptions": "4",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 22,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "134",
+                "rushingAttempts": "26",
+                "receivingTouchdowns": "0",
+                "receivingYards": "26",
+                "receptions": "2",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            }
+          }
+        },
+        {
+          "pick": 6,
+          "player": "Omarion Hampton",
+          "position": "RB",
+          "nflTeam": "Los Angeles Chargers",
+          "cost": 40,
+          "rounds": {
+            "Wild Card": {
+              "score": 0,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "-1",
+                "rushingAttempts": "1",
+                "receivingTouchdowns": "0",
+                "receivingYards": "0",
+                "receptions": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 2,
+          "player": "Ladd McConkey",
+          "position": "WR",
+          "nflTeam": "Los Angeles Chargers",
+          "cost": 9,
+          "rounds": {
+            "Wild Card": {
+              "score": 6,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "32",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 5,
+          "player": "Tetairoa McMillan",
+          "position": "WR",
+          "nflTeam": "Carolina Panthers",
+          "cost": 1,
+          "rounds": {
+            "Wild Card": {
+              "score": 13,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "81",
+                "receptions": "5",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 3,
+          "player": "Jake Elliott",
+          "position": "K",
+          "nflTeam": "Philadelphia Eagles",
+          "cost": 6,
+          "rounds": {
+            "Wild Card": {
+              "score": 7,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "1",
+                "fg": "2",
+                "fgMisses": "1",
+                "fgYardages": [
+                  "41",
+                  "33"
+                ]
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        }
+      ],
+      "place": 10
+    },
+    {
+      "team": "Christian",
+      "budget": 100,
+      "total": 111,
+      "roundTotals": {
+        "Wild Card": 50,
+        "Divisional": 35,
+        "Conference": 7,
+        "Superbowl": 19
+      },
+      "roster": [
+        {
+          "pick": 2,
+          "player": "Josh Allen",
+          "position": "QB",
+          "nflTeam": "Buffalo Bills",
+          "cost": 49,
+          "rounds": {
+            "Wild Card": {
+              "score": 34,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "yards": "273",
+                "interceptions": "0",
+                "completions": "28",
+                "rushingTouchdowns": "2",
+                "rushingYards": "35",
+                "rushingAttempts": "9",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Divisional": {
+              "score": 26,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "3",
+                "yards": "283",
+                "interceptions": "2",
+                "completions": "25",
+                "rushingTouchdowns": "0",
+                "rushingYards": "66",
+                "rushingAttempts": "12",
+                "twoPointConversions": "0",
+                "fumblesLost": "2"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 1,
+          "player": "TreVeyon Henderson",
+          "position": "RB",
+          "nflTeam": "New England Patriots",
+          "cost": 31,
+          "rounds": {
+            "Wild Card": {
+              "score": 4,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "27",
+                "rushingAttempts": "9",
+                "receivingTouchdowns": "0",
+                "receivingYards": "9",
+                "receptions": "1",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 5,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "25",
+                "rushingAttempts": "12",
+                "receivingTouchdowns": "0",
+                "receivingYards": "-2",
+                "receptions": "1",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "5",
+                "rushingAttempts": "3",
+                "receivingTouchdowns": "0",
+                "receivingYards": "0",
+                "receptions": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 4,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "19",
+                "rushingAttempts": "6",
+                "receivingTouchdowns": "0",
+                "receivingYards": "2",
+                "receptions": "2",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            }
+          }
+        },
+        {
+          "pick": 3,
+          "player": "Troy Franklin",
+          "position": "WR",
+          "nflTeam": "Denver Broncos",
+          "cost": 9,
+          "rounds": {
+            "Wild Card": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "notPlaying"
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "0",
+                "receptions": "0",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "injured"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 4,
+          "player": "Jauan Jennings",
+          "position": "WR",
+          "nflTeam": "San Francisco 49ers",
+          "cost": 3,
+          "rounds": {
+            "Wild Card": {
+              "score": 9,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "45",
+                "receptions": "1",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "1",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 4,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "23",
+                "receptions": "2",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 5,
+          "player": "Mack Hollins",
+          "position": "WR",
+          "nflTeam": "New England Patriots",
+          "cost": 4,
+          "rounds": {
+            "Wild Card": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "notPlaying"
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "notPlaying"
+            },
+            "Conference": {
+              "score": 7,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "51",
+                "receptions": "2",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 15,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "receivingYards": "67",
+                "receptions": "3",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            }
+          }
+        },
+        {
+          "pick": 6,
+          "player": "Cameron Dicker",
+          "position": "K",
+          "nflTeam": "Los Angeles Chargers",
+          "cost": 4,
+          "rounds": {
+            "Wild Card": {
+              "score": 3,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "0",
+                "fg": "1",
+                "fgMisses": "0",
+                "fgYardages": [
+                  "21"
+                ]
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        }
+      ],
+      "place": 11
+    },
+    {
+      "team": "Joe",
+      "budget": 100,
+      "total": 97,
+      "roundTotals": {
+        "Wild Card": 68,
+        "Divisional": 18,
+        "Conference": 11,
+        "Superbowl": 0
+      },
+      "roster": [
+        {
+          "pick": 1,
+          "player": "Jalen Hurts",
+          "position": "QB",
+          "nflTeam": "Philadelphia Eagles",
+          "cost": 30,
+          "rounds": {
+            "Wild Card": {
+              "score": 15,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "yards": "168",
+                "interceptions": "0",
+                "completions": "20",
+                "rushingTouchdowns": "0",
+                "rushingYards": "14",
+                "rushingAttempts": "5",
+                "twoPointConversions": "0",
+                "fumblesLost": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 4,
+          "player": "Woody Marks",
+          "position": "RB",
+          "nflTeam": "Houston Texans",
+          "cost": 5,
+          "rounds": {
+            "Wild Card": {
+              "score": 20,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "1",
+                "rushingYards": "112",
+                "rushingAttempts": "19",
+                "receivingTouchdowns": "0",
+                "receivingYards": "0",
+                "receptions": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 4,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "17",
+                "rushingAttempts": "14",
+                "receivingTouchdowns": "0",
+                "receivingYards": "19",
+                "receptions": "2",
+                "fumblesLost": "1",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 5,
+          "player": "Blake Corum",
+          "position": "RB",
+          "nflTeam": "Los Angeles Rams",
+          "cost": 7,
+          "rounds": {
+            "Wild Card": {
+              "score": 9,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "45",
+                "rushingAttempts": "11",
+                "receivingTouchdowns": "0",
+                "receivingYards": "13",
+                "receptions": "2",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 2,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "19",
+                "rushingAttempts": "6",
+                "receivingTouchdowns": "0",
+                "receivingYards": "0",
+                "receptions": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Conference": {
+              "score": 11,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "rushingYards": "55",
+                "rushingAttempts": "9",
+                "receivingTouchdowns": "0",
+                "receivingYards": "24",
+                "receptions": "3",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 2,
+          "player": "Jakobi Meyers",
+          "position": "WR",
+          "nflTeam": "Jacksonville Jaguars",
+          "cost": 18,
+          "rounds": {
+            "Wild Card": {
+              "score": 2,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "12",
+                "receptions": "1",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 3,
+          "player": "DeVonta Smith",
+          "position": "WR",
+          "nflTeam": "Philadelphia Eagles",
+          "cost": 26,
+          "rounds": {
+            "Wild Card": {
+              "score": 15,
+              "isDisabled": false,
+              "scoreData": {
+                "touchdowns": "0",
+                "receivingYards": "70",
+                "receptions": "8",
+                "rushingTouchdowns": "0",
+                "rushingYards": "0",
+                "rushingAttempts": "0",
+                "fumblesLost": "0",
+                "passingTouchdowns": "0",
+                "twoPointConversions": "0"
+              }
+            },
+            "Divisional": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        },
+        {
+          "pick": 6,
+          "player": "Ka'imi Fairbairn",
+          "position": "K",
+          "nflTeam": "Houston Texans",
+          "cost": 14,
+          "rounds": {
+            "Wild Card": {
+              "score": 7,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "3",
+                "fg": "1",
+                "fgMisses": "1",
+                "fgYardages": [
+                  "51"
+                ]
+              }
+            },
+            "Divisional": {
+              "score": 12,
+              "isDisabled": false,
+              "scoreData": {
+                "pat": "1",
+                "fg": "3",
+                "fgMisses": "0",
+                "fgYardages": [
+                  "25",
+                  "25",
+                  "51"
+                ]
+              }
+            },
+            "Conference": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            },
+            "Superbowl": {
+              "score": 0,
+              "isDisabled": true,
+              "statusReason": "eliminated"
+            }
+          }
+        }
+      ],
+      "place": 12
+    }
+  ],
+  "scoringRules": [
+    {
+      "position": "K",
+      "category": "fg0to39",
+      "value": 3,
+      "description": "Points per field goal from 0-39 yards"
+    },
+    {
+      "position": "K",
+      "category": "fg40to49",
+      "value": 4,
+      "description": "Points per field goal from 40-49 yards"
+    },
+    {
+      "position": "K",
+      "category": "fg50to59",
+      "value": 5,
+      "description": "Points per field goal from 50-59 yards"
+    },
+    {
+      "position": "K",
+      "category": "fg60plus",
+      "value": 6,
+      "description": "Points per field goal from 60+ yards"
+    },
+    {
+      "position": "K",
+      "category": "fgMiss",
+      "value": -1,
+      "description": "Points per field goal miss"
+    },
+    {
+      "position": "K",
+      "category": "pat",
+      "value": 1,
+      "description": "Points per PAT (Point After Touchdown)"
+    },
+    {
+      "position": "QB",
+      "category": "completionDivisor",
+      "value": 10,
+      "description": "Completions divisor (1 point per X completions)"
+    },
+    {
+      "position": "QB",
+      "category": "fumbleLost",
+      "value": -2,
+      "description": "Points per fumble lost"
+    },
+    {
+      "position": "QB",
+      "category": "interception",
+      "value": -2,
+      "description": "Points per interception"
+    },
+    {
+      "position": "QB",
+      "category": "passingTouchdown",
+      "value": 4,
+      "description": "Points per passing touchdown"
+    },
+    {
+      "position": "QB",
+      "category": "passingYardDivisor",
+      "value": 25,
+      "description": "Passing yards divisor (1 point per X yards)"
+    },
+    {
+      "position": "QB",
+      "category": "rushingAttemptDivisor",
+      "value": 5,
+      "description": "Rushing attempts divisor (1 point per X attempts)"
+    },
+    {
+      "position": "QB",
+      "category": "rushingTouchdown",
+      "value": 6,
+      "description": "Points per rushing touchdown"
+    },
+    {
+      "position": "QB",
+      "category": "rushingYardDivisor",
+      "value": 10,
+      "description": "Rushing yards divisor (1 point per X yards)"
+    },
+    {
+      "position": "QB",
+      "category": "twoPtConversion",
+      "value": 2,
+      "description": "Points per 2-point conversion"
+    },
+    {
+      "position": "RB",
+      "category": "fumbleLost",
+      "value": -2,
+      "description": "Points per fumble lost"
+    },
+    {
+      "position": "RB",
+      "category": "passingTouchdown",
+      "value": 4,
+      "description": "Points per passing touchdown"
+    },
+    {
+      "position": "RB",
+      "category": "receivingTouchdown",
+      "value": 6,
+      "description": "Points per receiving touchdown"
+    },
+    {
+      "position": "RB",
+      "category": "receivingYardDivisor",
+      "value": 10,
+      "description": "Receiving yards divisor (1 point per X yards)"
+    },
+    {
+      "position": "RB",
+      "category": "reception",
+      "value": 1,
+      "description": "Points per reception"
+    },
+    {
+      "position": "RB",
+      "category": "rushingAttemptDivisor",
+      "value": 5,
+      "description": "Rushing attempts divisor (1 point per X attempts)"
+    },
+    {
+      "position": "RB",
+      "category": "rushingTouchdown",
+      "value": 6,
+      "description": "Points per rushing touchdown"
+    },
+    {
+      "position": "RB",
+      "category": "rushingYardDivisor",
+      "value": 10,
+      "description": "Rushing yards divisor (1 point per X yards)"
+    },
+    {
+      "position": "RB",
+      "category": "twoPtConversion",
+      "value": 2,
+      "description": "Points per 2-point conversion"
+    },
+    {
+      "position": "TE",
+      "category": "fumbleLost",
+      "value": -2,
+      "description": "Points per fumble lost"
+    },
+    {
+      "position": "TE",
+      "category": "passingTouchdown",
+      "value": 4,
+      "description": "Points per passing touchdown"
+    },
+    {
+      "position": "TE",
+      "category": "receivingTouchdown",
+      "value": 6,
+      "description": "Points per receiving touchdown"
+    },
+    {
+      "position": "TE",
+      "category": "receivingYardDivisor",
+      "value": 10,
+      "description": "Receiving yards divisor (1 point per X yards)"
+    },
+    {
+      "position": "TE",
+      "category": "reception",
+      "value": 1,
+      "description": "Points per reception"
+    },
+    {
+      "position": "TE",
+      "category": "rushingAttemptDivisor",
+      "value": 5,
+      "description": "Rushing attempts divisor (1 point per X attempts)"
+    },
+    {
+      "position": "TE",
+      "category": "rushingTouchdown",
+      "value": 6,
+      "description": "Points per rushing touchdown"
+    },
+    {
+      "position": "TE",
+      "category": "rushingYardDivisor",
+      "value": 10,
+      "description": "Rushing yards divisor (1 point per X yards)"
+    },
+    {
+      "position": "TE",
+      "category": "twoPtConversion",
+      "value": 2,
+      "description": "Points per 2-point conversion"
+    },
+    {
+      "position": "WR",
+      "category": "fumbleLost",
+      "value": -2,
+      "description": "Points per fumble lost"
+    },
+    {
+      "position": "WR",
+      "category": "passingTouchdown",
+      "value": 4,
+      "description": "Points per passing touchdown"
+    },
+    {
+      "position": "WR",
+      "category": "receivingTouchdown",
+      "value": 6,
+      "description": "Points per receiving touchdown"
+    },
+    {
+      "position": "WR",
+      "category": "receivingYardDivisor",
+      "value": 10,
+      "description": "Receiving yards divisor (1 point per X yards)"
+    },
+    {
+      "position": "WR",
+      "category": "reception",
+      "value": 1,
+      "description": "Points per reception"
+    },
+    {
+      "position": "WR",
+      "category": "rushingAttemptDivisor",
+      "value": 5,
+      "description": "Rushing attempts divisor (1 point per X attempts)"
+    },
+    {
+      "position": "WR",
+      "category": "rushingTouchdown",
+      "value": 6,
+      "description": "Points per rushing touchdown"
+    },
+    {
+      "position": "WR",
+      "category": "rushingYardDivisor",
+      "value": 10,
+      "description": "Rushing yards divisor (1 point per X yards)"
+    },
+    {
+      "position": "WR",
+      "category": "twoPtConversion",
+      "value": 2,
+      "description": "Points per 2-point conversion"
+    }
+  ]
+}
