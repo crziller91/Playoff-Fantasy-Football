@@ -43,7 +43,7 @@ export default function PlayerSearchResults({ search, players, onSelect }: Playe
           </span>
           <span className="shrink-0 text-xs text-gray-500">
             {player.position}
-            {player.position !== "DEF" && teamLabel(player) && ` · ${teamLabel(player)}`}
+            {teamLabel(player) && ` · ${teamLabel(player)}`}
           </span>
         </div>
       ))}

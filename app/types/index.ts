@@ -1,4 +1,4 @@
-export const PLAYER_POSITIONS = ["QB", "RB", "WR", "TE", "K", "DEF"] as const;
+export const PLAYER_POSITIONS = ["QB", "RB", "WR", "TE", "K"] as const;
 export type PlayerPosition = (typeof PLAYER_POSITIONS)[number];
 
 // Server-side player search returns nothing until this many characters are typed.

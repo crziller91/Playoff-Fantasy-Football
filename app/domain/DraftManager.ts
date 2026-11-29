@@ -60,7 +60,6 @@ export class DraftManager {
                 WR: 0,
                 TE: 0,
                 K: 0,
-                DEF: 0,
             };
         }
 
@@ -71,7 +70,6 @@ export class DraftManager {
             WR: picks.filter((p) => p.position === "WR").length,
             TE: picks.filter((p) => p.position === "TE").length,
             K: picks.filter((p) => p.position === "K").length,
-            DEF: picks.filter((p) => p.position === "DEF").length,
         };
     }
 
@@ -122,7 +120,6 @@ export class DraftManager {
             WR: hasFlex ? 2 : 3,
             TE: 1,
             K: 1,
-            DEF: 1, // Team defenses are not flex-eligible
         };
 
         return players

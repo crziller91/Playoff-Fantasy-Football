@@ -113,7 +113,7 @@ export const calculatePlayerScore = async (player: ExtendedPlayer, form: ScoreFo
 
 // Get team picks in a specific order by position
 export const getOrderedTeamPicks = (team: string, draftPicks: any) => {
-    const positionOrder = ["QB", "RB", "WR", "TE", "K", "DEF"];
+    const positionOrder = ["QB", "RB", "WR", "TE", "K"];
     const teamPicks = Object.entries(draftPicks[team] || {})
         .filter(([_, player]) => player !== null)
         .map(([pick, player]) => ({ pick: Number(pick), player: player as ExtendedPlayer }));

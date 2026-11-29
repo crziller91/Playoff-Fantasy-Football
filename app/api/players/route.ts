@@ -32,7 +32,7 @@ const formatPlayer = (player: PlayerRow): Player => ({
 //
 // Never returns the whole table. Supported modes:
 //   ?q=<text>[&position=QB][&available=1]
-//       Search active players by name (and team name / abbreviation for DEF).
+//       Search active players by name.
 //       Returns [] until q is at least 3 characters; at most 25 results.
 //   ?teamName=<full team name>&position=<pos>
 //       Active players at one position on one NFL team (QB backup picker).
@@ -70,8 +70,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       if (q.length < MIN_PLAYER_SEARCH_LENGTH) return NextResponse.json([], { status: 200 });
       where.OR = [
         { name: { contains: q, mode: "insensitive" } },
-        { position: "DEF", teamName: { contains: q, mode: "insensitive" } },
-        { position: "DEF", team: { equals: q, mode: "insensitive" } },
       ];
       take = SEARCH_LIMIT;
       await restrictToPlayoffTeams();
