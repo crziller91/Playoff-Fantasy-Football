@@ -44,5 +44,3 @@ export const getTeamAbbreviation = (teamName: string): string =>
 
 export const getTeamName = (abbreviation: string): string =>
   NFL_TEAMS[abbreviation] || abbreviation;
-
-// Display name for a team defense, e.g. "Buffalo Bills D/ST"
