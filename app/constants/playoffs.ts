@@ -12,3 +12,6 @@ export const ESPN_POSTSEASON_WEEK: Record<string, number> = espnPlayoffWeeks;
 export function getNflSeasonYear(date: Date = new Date()): number {
     return date.getMonth() <= 6 ? date.getFullYear() - 1 : date.getFullYear();
 }
+
+// Number of NFL teams that make the playoffs (7 per conference).
+export const PLAYOFF_TEAM_COUNT = 14;

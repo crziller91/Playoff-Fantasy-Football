@@ -147,3 +147,9 @@ model ScoringRule {
 
   @@unique([position, category])
 }
+// NFL teams in this season's playoffs, picked by an admin (issue #18).
+// When any rows exist, GET /api/players only returns players on these teams.
+model PlayoffTeam {
+  abbreviation String   @id // Sleeper team abbreviation, e.g. "BUF" (matches Player.team)
+  createdAt    DateTime @default(now())
+}

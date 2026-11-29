@@ -39,6 +39,9 @@ const formatPlayer = (player: PlayerRow): Player => ({
 //   ?top=<n>[&position=QB][&available=1]
 //       The n most relevant active players by Sleeper search rank (max 100).
 // `available=1` leaves out players already picked in the current draft.
+// When an admin has picked playoff teams (PlayoffTeam rows), the `q` and
+// `top` modes only return players on those teams; with none picked, all
+// active players are returned.
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
     const { searchParams } = new URL(request.url);
@@ -56,6 +59,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     if (positionParam) where.position = positionParam;
     if (availableOnly) where.draftPicks = { none: {} };
 
+    // Playoff-team filter for the draftable-player modes (q / top).
+    const restrictToPlayoffTeams = async () => {
+      const playoffTeams = await prisma.playoffTeam.findMany({ select: { abbreviation: true } });
+      if (playoffTeams.length > 0) where.team = { in: playoffTeams.map((t) => t.abbreviation) };
+    };
+
     let take: number;
     if (q) {
       if (q.length < MIN_PLAYER_SEARCH_LENGTH) return NextResponse.json([], { status: 200 });
@@ -65,11 +74,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         { position: "DEF", team: { equals: q, mode: "insensitive" } },
       ];
       take = SEARCH_LIMIT;
+      await restrictToPlayoffTeams();
     } else if (teamName && positionParam) {
       where.teamName = teamName;
       take = SEARCH_LIMIT;
     } else if (Number.isFinite(top) && top > 0) {
       take = Math.min(top, MAX_TOP_LIMIT);
+      await restrictToPlayoffTeams();
     } else {
       return NextResponse.json([], { status: 200 });
     }
