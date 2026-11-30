@@ -16,7 +16,7 @@ export async function GET(
     console.log(`Fetching ESPN data for player ${id}, endpoint: ${endpoint}`);
 
     let espnUrl = '';
-    const season = searchParams.get('season') || '2025'; // Default to 2025 season
+    const season = searchParams.get('season') || '2026'; // Default to 2026 season
     const seasontype = searchParams.get('seasontype'); // Optional seasontype parameter
 
     switch (endpoint) {
