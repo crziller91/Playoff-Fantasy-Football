@@ -12,6 +12,7 @@ import SignOutModal from "../modals/SignOutModal";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { usePermissions } from "../../hooks/usePermissions";
+import { getNflSeasonYear } from "../../constants/playoffs";
 
 const NavigationBar = observer(() => {
   const router = useRouter();
@@ -87,7 +88,7 @@ const NavigationBar = observer(() => {
         {/* NFL Bracket button - hidden on mobile, shown on desktop */}
         <Button
           as={Link}
-          href="https://www.nfl.com/playoffs/bracket/"
+          href={`https://www.nfl.com/playoffs/bracket/${getNflSeasonYear()}`}
           color="info"
           target="_blank"
           rel="noopener noreferrer"
@@ -193,7 +194,7 @@ const NavigationBar = observer(() => {
         {/* NFL Bracket button - shown on mobile, hidden on desktop */}
         <Button
           as={Link}
-          href="https://www.nfl.com/playoffs/bracket/"
+          href={`https://www.nfl.com/playoffs/bracket/${getNflSeasonYear()}`}
           color="info"
           target="_blank"
           rel="noopener noreferrer"
