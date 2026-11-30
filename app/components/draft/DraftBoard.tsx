@@ -4,21 +4,23 @@ import { observer } from "mobx-react-lite";
 import { Flowbite, TabItem, Tabs, type TabsRef } from "flowbite-react";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { HiUserCircle } from "react-icons/hi";
-import { MdDashboard, MdScoreboard } from "react-icons/md";
+import { MdDashboard, MdHistory, MdScoreboard } from "react-icons/md";
 import { useStore } from "../../stores/StoreContext";
 import DraftDashboard from "./DraftDashboard";
 import TeamsView from "../teams/TeamsView";
 import ScoresTab from "../scores/ScoresTab";
+import HistoryTab from "../history/HistoryTab";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PLAYOFF_ROUNDS } from "../../constants/playoffs";
 import { DraftManager } from "../../domain/DraftManager";
 
 // Define constants outside the component
-const TAB_NAMES = ["draft", "teams", "scores"] as const;
+const TAB_NAMES = ["draft", "teams", "scores", "history"] as const;
 const TAB_MAP: Record<string, number> = {
   "draft": 0,
   "teams": 1,
-  "scores": 2
+  "scores": 2,
+  "history": 3
 };
 
 // Define mappings between URL parameters and display names
@@ -169,6 +171,9 @@ const DraftBoard = observer(() => {
                     Complete draft first
                   </div>
                 )}
+              </TabItem>
+              <TabItem active={activeTab === 3} title="History" icon={MdHistory}>
+                <HistoryTab />
               </TabItem>
             </Tabs>
           </div>
