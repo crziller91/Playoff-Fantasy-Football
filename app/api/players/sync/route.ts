@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { timingSafeEqual } from "crypto";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { syncPlayers } from "@/lib/playerSync";
+import { hasBearerSecret } from "@/lib/secretAuth";
 
 export const dynamic = "force-dynamic";
 // The Sleeper download is ~15 MB and the first sync inserts ~900 rows.
@@ -12,12 +12,7 @@ export const maxDuration = 60;
 // Callers authenticate with `Authorization: Bearer <CRON_SECRET>`. Vercel Cron
 // sends this header automatically when the CRON_SECRET env var is set.
 function hasValidSecret(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET;
-  const header = request.headers.get("authorization");
-  if (!secret || !header) return false;
-  const expected = Buffer.from(`Bearer ${secret}`);
-  const actual = Buffer.from(header);
-  return expected.length === actual.length && timingSafeEqual(expected, actual);
+  return hasBearerSecret(request, "CRON_SECRET");
 }
 
 async function isAdminSession(): Promise<boolean> {

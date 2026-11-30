@@ -1,0 +1,25 @@
+# Keeps the Render WebSocket server awake on playoff game days so its live score
+# scheduler (live-score-scheduler.js) is running at kickoff (issue #13).
+# Render's free tier sleeps after 15 minutes without traffic.
+#
+# Setup: add a repository variable SOCKET_SERVER_URL (Settings → Secrets and
+# variables → Actions → Variables), e.g. https://your-socket-server.onrender.com
+name: Live scores wake-up ping
+
+on:
+  schedule:
+    # Every 10 min, January–February, Sat/Sun/Mon plus early Tuesday UTC
+    # (Monday night games end after midnight UTC). Times are UTC.
+    - cron: "*/10 * * 1,2 0,1,2,6"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    if: ${{ vars.SOCKET_SERVER_URL != '' }}
+    timeout-minutes: 3
+    steps:
+      - name: Ping the WebSocket server
+        run: |
+          curl --silent --show-error --max-time 90 --retry 2 --retry-delay 20 \
+            "${{ vars.SOCKET_SERVER_URL }}/health" || echo "Ping failed (server may still be waking up)"

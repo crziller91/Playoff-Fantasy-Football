@@ -17,6 +17,7 @@ interface PlayerModalsProps {
             formErrors: FormErrors;
             submitAttempted: boolean;
             fgCount: number;
+            lockScore: boolean;
         };
         clearScoresModal: {
             isOpen: boolean;
@@ -50,6 +51,8 @@ interface PlayerModalsProps {
             onFgCountChange: (value: string) => void;
             onFgYardageChange: (index: number, value: string) => void;
             onSubmit: () => Promise<void>;
+            onLockScoreChange: (locked: boolean) => void;
+            onAutoFilled: () => void;
         };
         clearScoresModal: {
             onClose: () => void;
@@ -125,6 +128,9 @@ export default function PlayerModals({
                 onFgCountChange={scoreModalHandlers.onFgCountChange}
                 onFgYardageChange={scoreModalHandlers.onFgYardageChange}
                 onSubmit={scoreModalHandlers.onSubmit}
+                lockScore={scoreModal.lockScore}
+                onLockScoreChange={scoreModalHandlers.onLockScoreChange}
+                onAutoFilled={scoreModalHandlers.onAutoFilled}
             />
 
             {/* Clear Scores confirmation modal */}

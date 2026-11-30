@@ -90,6 +90,7 @@ export const bulkSavePlayerScores = async (playerScores: {
   scoreData?: any;
   backupPlayerId?: number | null;
   backupPlayerName?: string | null;
+  manualOverride?: boolean;
 }[]): Promise<any> => {
   const response = await fetch("/api/player-scores/bulk", {
     method: "POST",
@@ -128,7 +129,9 @@ export const convertToApiFormat = (
           score: playerData.score || 0,
           scoreData: playerData.scoreData,
           backupPlayerId: playerData.backupPlayerId || null,
-          backupPlayerName: playerData.backupPlayerName || null
+          backupPlayerName: playerData.backupPlayerName || null,
+          // undefined leaves the saved lock as it is
+          manualOverride: typeof playerData.manualOverride === "boolean" ? playerData.manualOverride : undefined
         });
       }
     });

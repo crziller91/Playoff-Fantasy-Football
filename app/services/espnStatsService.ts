@@ -65,11 +65,11 @@ export interface SearchPlayerStatsParams {
 }
 
 // Sleeper and ESPN disagree on a few abbreviations.
-const SLEEPER_TO_ESPN_ABBR: Record<string, string> = { WAS: 'WSH' };
+export const SLEEPER_TO_ESPN_ABBR: Record<string, string> = { WAS: 'WSH' };
 
 const NAME_SUFFIXES = new Set(['jr', 'sr', 'ii', 'iii', 'iv', 'v']);
 
-function normalizeName(name: string): string {
+export function normalizeName(name: string): string {
   return name
     .toLowerCase()
     .replace(/[.'’]/g, '')
@@ -172,9 +172,9 @@ async function findEspnIdByName(playerName: string, teamName?: string): Promise<
 }
 
 /** Box-score sections for one athlete: { passing: { passingYards: "273", ... }, ... } */
-type AthleteSections = Record<string, Record<string, string>>;
+export type AthleteSections = Record<string, Record<string, string>>;
 
-function collectAthleteSections(
+export function collectAthleteSections(
   teamBox: any,
   matches: (athlete: any) => boolean
 ): { sections: AthleteSections; athleteId?: string } {
@@ -207,7 +207,7 @@ function madeAttempts(value: string | undefined): [number, number] {
   return [num(made), num(attempts)];
 }
 
-function mapSkillPlayerStats(sections: AthleteSections, position: string): PlayerStats {
+export function mapSkillPlayerStats(sections: AthleteSections, position: string): PlayerStats {
   const passing = sections.passing || {};
   const rushing = sections.rushing || {};
   const receiving = sections.receiving || {};
@@ -255,7 +255,7 @@ function mapSkillPlayerStats(sections: AthleteSections, position: string): Playe
   }
 }
 
-function mapKickerStats(
+export function mapKickerStats(
   sections: AthleteSections,
   summary: any,
   espnTeamId: string,

@@ -6,6 +6,7 @@ import { PLAYOFF_ROUNDS } from '../constants/playoffs';
 import { usePermissions } from './usePermissions';
 import { Socket } from 'socket.io-client';
 import { searchPlayerStats } from '../services/espnStatsService';
+import { statsToScoreForm } from '../utils/scoring';
 import { toast } from 'react-toastify';
 
 interface UsePlayerModalsProps {
@@ -36,6 +37,11 @@ export function usePlayerModals({
     const [submitAttempted, setSubmitAttempted] = useState(false);
     const [fgCount, setFgCount] = useState(0);
     const [initialFgCount, setInitialFgCount] = useState(0);
+    // Live-update lock for the score being edited. Typing a value locks it unless
+    // the user has set the checkbox themselves; the modal's ESPN auto-fill unlocks it.
+    const [lockScore, setLockScore] = useState(false);
+    const [initialLockScore, setInitialLockScore] = useState(false);
+    const [lockTouched, setLockTouched] = useState(false);
 
     // Modal visibility states
     const [openScoreModal, setOpenScoreModal] = useState(false);
@@ -79,6 +85,9 @@ export function usePlayerModals({
         // Check if fg count changed
         if (fgCount !== initialFgCount) return true;
 
+        // Locking or unlocking counts as a change
+        if (lockScore !== initialLockScore) return true;
+
         // Check if any yardage values changed
         if (scoreForm.fgYardages && initialScoreForm.fgYardages) {
             if (scoreForm.fgYardages.length !== initialScoreForm.fgYardages.length) return true;
@@ -117,6 +126,11 @@ export function usePlayerModals({
         setFgCount(fgCountValue);
         setInitialFgCount(fgCountValue);
 
+        const locked = !!currentPlayerData?.manualOverride;
+        setLockScore(locked);
+        setInitialLockScore(locked);
+        setLockTouched(false);
+
         setOpenScoreModal(true);
         setFormErrors({});
         setSubmitAttempted(false);
@@ -130,8 +144,27 @@ export function usePlayerModals({
         setInitialScoreForm({});
         setFgCount(0);
         setInitialFgCount(0);
+        setLockScore(false);
+        setInitialLockScore(false);
+        setLockTouched(false);
         setFormErrors({});
         setSubmitAttempted(false);
+    };
+
+    // A hand-typed value locks the score unless the user chose otherwise
+    const markManualEdit = () => {
+        if (!lockTouched) setLockScore(true);
+    };
+
+    const handleLockScoreChange = (locked: boolean) => {
+        setLockTouched(true);
+        setLockScore(locked);
+    };
+
+    // The modal's ESPN auto-fill sets fields through the same handlers; those
+    // values come from ESPN, so leave the score unlocked for live updates.
+    const handleModalAutoFilled = () => {
+        if (!lockTouched) setLockScore(false);
     };
 
     // Handler for closing the clear scores modal
@@ -395,7 +428,8 @@ export function usePlayerModals({
             ...zeroStatsPlayer,
             score,
             scoreData: { ...scoreForm },
-            isDisabled: false
+            isDisabled: false,
+            manualOverride: false
         };
         setPlayerScores(newScores);
 
@@ -448,6 +482,7 @@ export function usePlayerModals({
         if (!canEditScores) return;
 
         if (value === "" || /^-?\d*$/.test(value)) {
+            markManualEdit();
             setScoreForm((prev) => ({ ...prev, [field]: value }));
 
             // Clear error for this field if it was previously marked as error
@@ -466,6 +501,7 @@ export function usePlayerModals({
         if (!canEditScores) return;
 
         if (value === "" || /^-?\d*$/.test(value)) {
+            markManualEdit();
             const count = parseInt(value) || 0;
             setFgCount(count);
             setScoreForm((prev) => ({
@@ -490,6 +526,7 @@ export function usePlayerModals({
         if (!canEditScores) return;
 
         if (value === "" || /^-?\d*$/.test(value)) {
+            markManualEdit();
             setScoreForm((prev) => {
                 const newYardages = [...(prev.fgYardages || [])];
                 newYardages[index] = value;
@@ -542,7 +579,8 @@ export function usePlayerModals({
                 ...selectedPlayer,
                 score,
                 scoreData: { ...scoreForm },
-                isDisabled: false
+                isDisabled: false,
+                manualOverride: lockScore
             };
             setPlayerScores(newScores);
 
@@ -678,50 +716,7 @@ export function usePlayerModals({
             }
 
             // Build score form from stats, defaulting missing fields to "0"
-            const autoScoreForm: ScoreForm = {};
-
-            // Map stats to form fields based on position, set missing fields to "0"
-            if (player.position === 'QB') {
-                autoScoreForm.touchdowns = stats.touchdowns?.toString() || "0";
-                autoScoreForm.yards = stats.yards?.toString() || "0";
-                autoScoreForm.interceptions = stats.interceptions?.toString() || "0";
-                autoScoreForm.completions = stats.completions?.toString() || "0";
-                autoScoreForm.rushingTouchdowns = stats.rushingTouchdowns?.toString() || "0";
-                autoScoreForm.rushingYards = stats.rushingYards?.toString() || "0";
-                autoScoreForm.rushingAttempts = stats.rushingAttempts?.toString() || "0";
-                autoScoreForm.twoPointConversions = "0"; // Not available in ESPN API
-                autoScoreForm.fumblesLost = stats.fumblesLost?.toString() || "0";
-            } else if (player.position === 'RB') {
-                autoScoreForm.touchdowns = stats.touchdowns?.toString() || "0";
-                autoScoreForm.rushingYards = stats.rushingYards?.toString() || "0";
-                autoScoreForm.rushingAttempts = stats.rushingAttempts?.toString() || "0";
-                autoScoreForm.receivingTouchdowns = stats.receivingTouchdowns?.toString() || "0";
-                autoScoreForm.receivingYards = stats.receivingYards?.toString() || "0";
-                autoScoreForm.receptions = stats.receptions?.toString() || "0";
-                autoScoreForm.fumblesLost = stats.fumblesLost?.toString() || "0";
-                autoScoreForm.passingTouchdowns = "0"; // Not available in ESPN API
-                autoScoreForm.twoPointConversions = "0"; // Not available in ESPN API
-            } else if (player.position === 'WR' || player.position === 'TE') {
-                autoScoreForm.touchdowns = stats.touchdowns?.toString() || "0";
-                autoScoreForm.receivingYards = stats.receivingYards?.toString() || "0";
-                autoScoreForm.receptions = stats.receptions?.toString() || "0";
-                autoScoreForm.rushingTouchdowns = stats.rushingTouchdowns?.toString() || "0";
-                autoScoreForm.rushingYards = stats.rushingYards?.toString() || "0";
-                autoScoreForm.rushingAttempts = stats.rushingAttempts?.toString() || "0";
-                autoScoreForm.fumblesLost = stats.fumblesLost?.toString() || "0";
-                autoScoreForm.passingTouchdowns = "0"; // Not available in ESPN API
-                autoScoreForm.twoPointConversions = "0"; // Not available in ESPN API
-            } else if (player.position === 'K') {
-                autoScoreForm.pat = stats.pat?.toString() || "0";
-                autoScoreForm.fg = stats.fg?.toString() || "0";
-                autoScoreForm.fgMisses = stats.fgMisses?.toString() || "0";
-                // Handle field goal yardages
-                if (stats.fgYardages && Array.isArray(stats.fgYardages)) {
-                    autoScoreForm.fgYardages = stats.fgYardages.map(y => y.toString());
-                } else {
-                    autoScoreForm.fgYardages = [];
-                }
-            }
+            const autoScoreForm: ScoreForm = statsToScoreForm(player.position, stats);
 
             // Calculate score
             const score = await calculatePlayerScore(player, autoScoreForm);
@@ -747,6 +742,8 @@ export function usePlayerModals({
                 score,
                 scoreData: { ...autoScoreForm },
                 isDisabled: false,
+                // ESPN stats, so live updates may keep refreshing this score
+                manualOverride: false,
                 // Preserve backup QB info if it exists
                 backupPlayerId: currentPlayerData?.backupPlayerId,
                 backupPlayerName: currentPlayerData?.backupPlayerName
@@ -791,7 +788,8 @@ export function usePlayerModals({
                 scoreForm,
                 formErrors,
                 submitAttempted,
-                fgCount
+                fgCount,
+                lockScore
             },
             clearScoresModal: {
                 isOpen: openClearScoresModal,
@@ -826,7 +824,9 @@ export function usePlayerModals({
                 onInputChange: handleInputChange,
                 onFgCountChange: handleFgCountChange,
                 onFgYardageChange: handleFgYardageChange,
-                onSubmit: handleSubmitScore
+                onSubmit: handleSubmitScore,
+                onLockScoreChange: handleLockScoreChange,
+                onAutoFilled: handleModalAutoFilled
             },
             clearScoresModal: {
                 onClose: handleCloseClearScoresModal,

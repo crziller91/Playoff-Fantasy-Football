@@ -1,4 +1,5 @@
 import { observer } from "mobx-react-lite";
+import { useEffect } from "react";
 import { Card, Badge } from "flowbite-react";
 import { PLAYOFF_ROUNDS } from "../../constants/playoffs";
 import { getOrderedTeamPicks } from "../../utils/teamUtils";
@@ -17,7 +18,11 @@ const ScoresTab = observer(() => {
   const { teamsStore, playersStore, scoresStore } = useStore();
   const { teams } = teamsStore;
   const { draftPicks } = playersStore;
-  const { playerScores, isLoading } = scoresStore;
+  const { playerScores, isLoading, liveUpdatesEnabled, lastAutoUpdate } = scoresStore;
+
+  useEffect(() => {
+    scoresStore.loadLiveScoreStatus();
+  }, [scoresStore]);
 
   // Calculate round scores for a team
   const calculateRoundScore = (team: string, round: string) => {
@@ -159,7 +164,14 @@ const ScoresTab = observer(() => {
 
   return (
     <div className="mt-4">
-      <h2 className="mb-4 text-center text-xl font-bold">Overall Standings</h2>
+      <h2 className="mb-1 text-center text-xl font-bold">Overall Standings</h2>
+      <p className="mb-4 text-center text-xs text-gray-500 dark:text-gray-400">
+        {liveUpdatesEnabled === false
+          ? "Live score updates are off"
+          : lastAutoUpdate
+            ? `Last auto-update: ${new Date(lastAutoUpdate).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}`
+            : "Scores update automatically during playoff games"}
+      </p>
 
       {/* First place - centered at top */}
       <div className="mb-4 flex justify-center">

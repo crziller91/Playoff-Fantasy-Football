@@ -42,6 +42,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
                 scoreData: score.scoreData ? JSON.parse(score.scoreData) : undefined,
                 backupPlayerId: score.backupPlayerId || undefined,
                 backupPlayerName: score.backupPlayerName || undefined,
+                manualOverride: score.manualOverride,
+                autoUpdatedAt: score.autoUpdatedAt ? score.autoUpdatedAt.toISOString() : undefined,
             };
         });
 
@@ -62,7 +64,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         if (denied) return denied;
 
         const data = await request.json();
-        const { playerId, round, isDisabled, statusReason, score, scoreData, backupPlayerId, backupPlayerName } = data;
+        const { playerId, round, isDisabled, statusReason, score, scoreData, backupPlayerId, backupPlayerName, manualOverride } = data;
+        // Only change the live-update lock when the caller says so
+        const overrideField = typeof manualOverride === "boolean" ? { manualOverride } : {};
 
         if (!playerId || !round) {
             return NextResponse.json(
@@ -101,6 +105,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 scoreData: formattedScoreData,
                 backupPlayerId: backupPlayerId || null,
                 backupPlayerName: backupPlayerName || null,
+                ...overrideField,
             },
             create: {
                 playerId,
@@ -111,6 +116,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 scoreData: formattedScoreData,
                 backupPlayerId: backupPlayerId || null,
                 backupPlayerName: backupPlayerName || null,
+                ...overrideField,
             },
             include: {
                 player: true,

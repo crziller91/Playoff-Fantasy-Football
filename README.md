@@ -17,10 +17,11 @@ Playoff Fantasy Football is a unique fantasy football experience focused exclusi
 
 ### Scoring Phase
 - **Playoff Rounds**: Scores are tracked across all playoff rounds (Wild Card, Divisional, Conference Championship, Super Bowl)
-- **Automatic Scoring**: Integration with ESPN API to automatically fetch player statistics and calculate scores
+- **Live Scoring**: During playoff games, drafted players' scores update from ESPN about once a minute, and every open browser refreshes on its own (see [Live score updates](#live-score-updates))
+- **Auto-fill**: One click fills a player's stats for a round from ESPN
 - **Scoring Rules**: Customizable scoring rules based on position and stat categories (passing yards, touchdowns, etc.)
 - **Player Status Tracking**: Players are automatically disabled when their teams are eliminated from the playoffs
-- **Manual Overrides**: Admins can manually edit scores and player statuses when needed
+- **Manual Overrides**: Scores can always be entered or fixed by hand. A hand-entered score is locked (🔒) so live updates never overwrite it
 
 ### Features
 - **Authentication**: Secure user authentication with NextAuth.js
@@ -85,6 +86,31 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to see the a
 ```bash
 npm run build
 npm start
+```
+
+## Live score updates
+
+The WebSocket server (`websocket-server.js`, on Render) runs a scheduler (`live-score-scheduler.js`) that calls the app's `POST /api/live-scores/sync`. That route reads ESPN's free scoreboard and box scores, scores the drafted players and saves the results. The scheduler then tells every open browser to reload scores.
+
+- It only runs from Jan 1 to Feb 20, and sleeps until the next kickoff when no game is live.
+- It polls every 60 s while a game is in progress, does a final pass when a game ends, and does a stat-correction pass the next morning.
+- It never changes a locked score, or a player marked not playing or eliminated.
+- Admins can switch it off or run **Update now** from the admin dashboard.
+
+Setup:
+
+1. Generate a secret (`openssl rand -hex 32`) and set `LIVE_SCORES_SECRET` on **both** Vercel and Render.
+2. On Render, set `LIVE_SCORES_APP_URL` to the Vercel app URL.
+3. On GitHub, add a repository variable `SOCKET_SERVER_URL` (the Render URL). The `Live scores wake-up ping` workflow then keeps the free Render server awake on playoff game days.
+
+To check the scoring against a finished game before the playoffs:
+
+```bash
+npx tsx scripts/replay-live-scores.ts --event 401772979
+```
+
+```bash
+./scripts/dev-db.sh npx tsx scripts/replay-live-scores.ts --db --season 2025 --round "Wild Card"
 ```
 
 ## Tech Stack

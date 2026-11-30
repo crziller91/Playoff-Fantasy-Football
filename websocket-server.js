@@ -1,5 +1,6 @@
 const { createServer } = require("http");
 const { Server } = require("socket.io");
+const { createLiveScoreScheduler } = require("./live-score-scheduler");
 
 // Get port from environment variable or default to 3001
 const PORT = process.env.PORT || 3001;
@@ -83,6 +84,18 @@ io.on("connection", (socket) => {
     socket.broadcast.emit("teamUpdate", data);
   });
 
+  // Live score results from an admin's "Update now" button (issue #13)
+  socket.on("liveScoresUpdate", (data) => {
+    console.log(`liveScoresUpdate event from ${socket.id}: ${data?.updated?.length || 0} updated`);
+    socket.broadcast.emit("liveScoresUpdate", data);
+  });
+
+  // An admin switched auto-updates on or off: re-check right away
+  socket.on("liveScoresSettingsUpdate", (data) => {
+    console.log(`liveScoresSettingsUpdate event from ${socket.id}: enabled=${data?.enabled}`);
+    if (liveScores) liveScores.poke();
+  });
+
   // Event for selected player updates
   socket.on("selectedPlayerUpdate", (data) => {
     console.log(
@@ -101,10 +114,32 @@ io.on("connection", (socket) => {
   });
 });
 
+// Automatic live score updates (issue #13). Needs LIVE_SCORES_APP_URL and LIVE_SCORES_SECRET.
+const liveScores =
+  process.env.LIVE_SCORES_APP_URL && process.env.LIVE_SCORES_SECRET
+    ? createLiveScoreScheduler({
+        appUrl: process.env.LIVE_SCORES_APP_URL,
+        secret: process.env.LIVE_SCORES_SECRET,
+        always: process.env.LIVE_SCORES_ALWAYS === "1",
+        // Tell every open browser to reload scores
+        onUpdate: (result) =>
+          io.emit("liveScoresUpdate", {
+            round: result.round,
+            ranAt: result.ranAt,
+            updated: result.updated.map((u) => ({ playerName: u.playerName, round: u.round, score: u.score })),
+          }),
+      })
+    : null;
+
 // Start server
 server.listen(PORT, () => {
   console.log(`> WebSocket server ready on port ${PORT}`);
   console.log(`> Allowed origins: ${ALLOWED_ORIGINS.join(', ')}`);
+  if (liveScores) {
+    liveScores.start();
+  } else {
+    console.log("> Live score updates off (set LIVE_SCORES_APP_URL and LIVE_SCORES_SECRET to enable)");
+  }
 });
 
 // Graceful shutdown
@@ -115,6 +150,7 @@ const shutdown = (signal) => {
   isShuttingDown = true;
 
   console.log(`${signal} signal received: closing WebSocket server`);
+  if (liveScores) liveScores.stop();
   server.close(() => {
     console.log('WebSocket server closed');
     process.exit(0);

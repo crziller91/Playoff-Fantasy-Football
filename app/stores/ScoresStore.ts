@@ -26,6 +26,9 @@ export class ScoresStore {
     error: string | null = null;
     lastSavedScores: string = "{}";
     scoresLoaded: boolean = false; // Track if scores have been loaded
+    // Live auto-updates (issue #13): on/off and when they last changed a score
+    liveUpdatesEnabled: boolean | null = null;
+    lastAutoUpdate: string | null = null;
 
     constructor(rootStore: RootStore) {
         this.rootStore = rootStore;
@@ -62,6 +65,24 @@ export class ScoresStore {
                 this.error = err instanceof Error ? err.message : "Failed to load player scores";
                 this.isLoading = false;
             });
+        }
+    };
+
+    setLastAutoUpdate = (iso: string | null) => {
+        this.lastAutoUpdate = iso;
+    };
+
+    loadLiveScoreStatus = async () => {
+        try {
+            const response = await fetch("/api/live-scores/settings");
+            if (!response.ok) return;
+            const data = await response.json();
+            runInAction(() => {
+                this.liveUpdatesEnabled = data.enabled;
+                this.lastAutoUpdate = data.lastUpdateAt;
+            });
+        } catch (err) {
+            console.warn("Could not load live score status:", err);
         }
     };
 
@@ -137,8 +158,10 @@ export class ScoresStore {
         if (currentScoresStr === this.lastSavedScores) return;
 
         try {
-            // Convert player scores to API format
-            const apiFormatScores = convertToApiFormat(this.playerScores);
+            // Only send scores that changed since the last save. Sending every score
+            // would overwrite newer values (e.g. from live auto-updates) with this
+            // browser's copy.
+            const apiFormatScores = convertToApiFormat(this.changedSinceLastSave());
 
             // Only save if we have scores to save
             if (apiFormatScores.length > 0) {
@@ -159,6 +182,53 @@ export class ScoresStore {
                 this.error = err instanceof Error ? err.message : "Failed to save player scores";
             });
         }
+    };
+
+    // Entries that differ from what was last saved to (or loaded from) the server
+    private changedSinceLastSave = (): PlayerScoresByRound => {
+        let saved: PlayerScoresByRound = {};
+        try {
+            saved = JSON.parse(this.lastSavedScores);
+        } catch {
+            saved = {};
+        }
+        const changed: PlayerScoresByRound = {};
+        Object.entries(this.playerScores).forEach(([round, players]) => {
+            Object.entries(players).forEach(([playerName, playerData]) => {
+                if (JSON.stringify(saved[round]?.[playerName]) !== JSON.stringify(playerData)) {
+                    (changed[round] ||= {})[playerName] = playerData;
+                }
+            });
+        });
+        return changed;
+    };
+
+    // Record a score another browser or the live poller already saved, so it isn't re-sent
+    private markSaved = (round: string, playerName: string, playerData: any | undefined) => {
+        let saved: PlayerScoresByRound = {};
+        try {
+            saved = JSON.parse(this.lastSavedScores);
+        } catch {
+            saved = {};
+        }
+        saved[round] ||= {};
+        if (playerData === undefined) {
+            delete saved[round][playerName];
+        } else {
+            saved[round][playerName] = JSON.parse(JSON.stringify(playerData));
+        }
+        this.lastSavedScores = JSON.stringify(saved);
+    };
+
+    // Reload every score from the server without changing the selected round.
+    // Used when live auto-updates save new scores.
+    refreshScores = async () => {
+        if (!this.rootStore.draftStore.isDraftFinished) return;
+        const scores = await fetchPlayerScores();
+        runInAction(() => {
+            this.playerScores = scores;
+            this.lastSavedScores = JSON.stringify(scores);
+        });
     };
 
     // Recalculate player scores after scoring rules change
@@ -209,6 +279,7 @@ export class ScoresStore {
                 // Handle score deletion
                 if (this.playerScores[round][playerName]) {
                     delete this.playerScores[round][playerName];
+                    this.markSaved(round, playerName, undefined);
                     console.log(`Deleted player score for ${playerName} in ${round} round`);
                 }
             } else if (scoreData) {
@@ -227,6 +298,7 @@ export class ScoresStore {
                 this.playerScores[round][playerName] = {
                     ...scoreData
                 };
+                this.markSaved(round, playerName, this.playerScores[round][playerName]);
             }
         });
     }

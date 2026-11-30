@@ -8,7 +8,7 @@ type ScoringRulesMap = {
 };
 
 // Default values in case the database is unavailable
-const DEFAULT_SCORING_RULES: ScoringRulesMap = {
+export const DEFAULT_SCORING_RULES: ScoringRulesMap = {
     QB: {
         passingTouchdown: 4,
         passingYardDivisor: 25,
