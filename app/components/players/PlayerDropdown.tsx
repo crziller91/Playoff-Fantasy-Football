@@ -182,7 +182,7 @@ const PlayerDropdown = observer(({
           {selectedPlayer ? (
             <>
               {selectedPlayer.name}
-              {selectedPlayer.teamName && selectedPlayer.position !== "DEF" && (
+              {selectedPlayer.teamName && (
                 <span className="ml-1 text-xs opacity-70">
                   {getTeamAbbreviation(selectedPlayer.teamName)}
                 </span>

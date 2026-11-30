@@ -18,10 +18,10 @@ datasource db {
 model Player {
   id           Int       @id @default(autoincrement())
   name         String
-  position     String    // "QB", "RB", "WR", "TE", "K", "DEF"
+  position     String    // "QB", "RB", "WR", "TE", "K"
   teamName     String?   // Full NFL team name, e.g. "Buffalo Bills"
   // Fields populated by the daily Sleeper sync (POST /api/players/sync)
-  externalId   String?   @unique // Sleeper player_id (team abbreviation for DEF)
+  externalId   String?   @unique // Sleeper player_id
   espnId       String?
   team         String?   // NFL team abbreviation, e.g. "BUF"
   status       String?   // Sleeper status, e.g. "Active", "Inactive"

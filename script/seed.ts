@@ -31,7 +31,7 @@ async function seedDatabase() {
         await prisma.team.deleteMany();
         await prisma.draftStatus.deleteMany();
 
-        // Seed players and team defenses from Sleeper
+        // Seed active non-defense players from Sleeper
         console.log("Syncing players from Sleeper...");
         const result = await syncPlayers();
         console.log(`Synced ${result.eligible} players`, result.byPosition);

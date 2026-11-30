@@ -1,12 +1,12 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "./prisma";
-import { defenseName, getTeamAbbreviation, getTeamName } from "../app/constants/nflTeams";
+import { getTeamAbbreviation, getTeamName } from "../app/constants/nflTeams";
 
 // Server-only: syncs the Player table with Sleeper's NFL player list.
 // The Sleeper response is ~15 MB, so this must never run in the browser.
 
 export const SLEEPER_PLAYERS_URL = "https://api.sleeper.app/v1/players/nfl";
-export const SYNC_POSITIONS = ["QB", "RB", "WR", "TE", "K", "DEF"] as const;
+export const SYNC_POSITIONS = ["QB", "RB", "WR", "TE", "K"] as const;
 
 // If Sleeper ever returns far fewer players than expected (outage, API change),
 // abort instead of marking most of the table inactive.
@@ -64,12 +64,9 @@ export const normalizeName = (name: string): string =>
 
 const toSyncedFields = (p: SleeperPlayer): SyncedFields => {
   const team = p.team as string;
-  const isDef = p.position === "DEF";
   return {
     externalId: p.player_id,
-    name: isDef
-      ? defenseName(team)
-      : p.full_name || `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim(),
+    name: p.full_name || `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim(),
     position: p.position as string,
     team,
     teamName: getTeamName(team),
@@ -242,7 +239,11 @@ export async function syncPlayers(): Promise<PlayerSyncResult> {
   const deactivated = await prisma.player.updateMany({
     where: {
       isActive: true,
-      OR: [{ externalId: null }, { externalId: { notIn: sleeperPlayers.map((p) => p.externalId) } }],
+      OR: [
+        { position: "DEF" },
+        { externalId: null },
+        { externalId: { notIn: sleeperPlayers.map((p) => p.externalId) } },
+      ],
     },
     data: { isActive: false },
   });

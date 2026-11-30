@@ -43,7 +43,7 @@ export default function PlayerSyncPanel() {
         <div>
           <h2 className="text-xl font-semibold">NFL Players</h2>
           <p className="text-sm text-gray-500">
-            Players and team defenses sync from Sleeper automatically once a day. Sync now to pick up
+            Players sync from Sleeper automatically once a day. Team defenses are excluded. Sync now to pick up
             trades, signings or injuries right before the draft.
           </p>
         </div>
