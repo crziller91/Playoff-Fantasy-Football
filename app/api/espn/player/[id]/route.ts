@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getNflSeasonYear } from '@/app/constants/playoffs';
 
 /**
  * GET /api/espn/player/[id]
@@ -16,7 +17,7 @@ export async function GET(
     console.log(`Fetching ESPN data for player ${id}, endpoint: ${endpoint}`);
 
     let espnUrl = '';
-    const season = searchParams.get('season') || '2025'; // Default to 2025 season
+    const season = searchParams.get('season') || String(getNflSeasonYear()); // Default to the current NFL season
     const seasontype = searchParams.get('seasontype'); // Optional seasontype parameter
 
     switch (endpoint) {
