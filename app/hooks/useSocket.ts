@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import io, { Socket } from 'socket.io-client';
+import { useSession } from 'next-auth/react';
 
 // Create a variable outside the hook to track if we've initialized the socket
 let socketInitialized = false;
@@ -8,6 +9,19 @@ let globalSocket: Socket | null = null;
 // Get WebSocket server URL from environment variable
 // Falls back to localhost for local development
 const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:3001';
+
+// Asks the app for a pass on every (re)connect. Admins and score editors get one
+// that lets them send updates; everyone else connects as a viewer.
+const fetchSocketAuth = (cb: (data: object) => void) => {
+    fetch('/api/socket-token', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : { token: null }))
+        .then((data) => cb({ token: data?.token ?? null }))
+        .catch(() => cb({ token: null }));
+};
+
+// The user id the current connection was opened for, so we can reconnect
+// with a new pass when someone signs in or out.
+let connectedForUserId: string | null | undefined;
 
 export const useSocket = () => {
     // Initialize state with existing socket if available
@@ -32,6 +46,7 @@ export const useSocket = () => {
                             reconnectionAttempts: 5,
                             reconnectionDelay: 1000,
                             transports: ['websocket', 'polling'],
+                            auth: fetchSocketAuth,
                         });
 
                         socketConnection.on('connect', () => {
@@ -89,4 +104,25 @@ export const useSocket = () => {
     }, []);
 
     return { socket, isConnected };
+};
+
+/**
+ * Reconnects the shared socket with a fresh pass when the signed-in user changes
+ * (sign in, sign out), so admins can send updates right after signing in.
+ * Kept separate from useSocket so session changes don't re-render the whole store.
+ */
+export const useSocketSessionSync = () => {
+    const { data: session, status } = useSession();
+    const userId = session?.user?.id ?? null;
+    useEffect(() => {
+        if (status === 'loading') return;
+        if (connectedForUserId === undefined) {
+            connectedForUserId = userId;
+            return;
+        }
+        if (globalSocket && connectedForUserId !== userId) {
+            connectedForUserId = userId;
+            globalSocket.disconnect().connect();
+        }
+    }, [userId, status]);
 };

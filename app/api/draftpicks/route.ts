@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { requirePermission } from "@/lib/apiAuth";
 import prisma from "../../../lib/prisma";
 import { DraftPickWithRelations, DraftPickRequest, DraftPicks, Team } from "../../types";
@@ -12,7 +13,17 @@ const ERROR_MESSAGES = {
   MISSING_FIELDS: "Missing required fields: teamName and round are required",
   TEAM_NOT_FOUND: (teamName: string) => `Team "${teamName}" not found`,
   INSUFFICIENT_BUDGET: (budget: number) => `Insufficient budget. Only $${budget} remaining.`,
+  INVALID_ROUND: "round must be a whole number of 1 or more",
+  INVALID_PLAYER: "playerId must be a player's id, or null to clear the pick",
+  INVALID_COST: "cost must be a whole number of 0 or more",
+  ALREADY_DRAFTED: (playerName: string, teamName: string) => `${playerName} has already been drafted by ${teamName}`,
 } as const;
+
+class AlreadyDraftedError extends Error {
+  constructor(public playerName: string, public teamName: string) {
+    super(ERROR_MESSAGES.ALREADY_DRAFTED(playerName, teamName));
+  }
+}
 
 // Utility function to standardize error responses
 const createErrorResponse = (message: string, error: unknown, status: number) => {
@@ -54,11 +65,20 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const data: DraftPickRequest = await request.json();
     const { teamName, round, playerId, cost } = data;
 
-    if (!teamName || round === undefined) {
+    if (!teamName || typeof teamName !== "string" || round === undefined) {
       return NextResponse.json(
         { error: ERROR_MESSAGES.MISSING_FIELDS },
         { status: 400 }
       );
+    }
+    if (!Number.isInteger(round) || round < 1) {
+      return NextResponse.json({ error: ERROR_MESSAGES.INVALID_ROUND }, { status: 400 });
+    }
+    if (playerId !== null && (!Number.isInteger(playerId) || playerId < 1)) {
+      return NextResponse.json({ error: ERROR_MESSAGES.INVALID_PLAYER }, { status: 400 });
+    }
+    if (cost !== undefined && cost !== null && (!Number.isInteger(cost) || cost < 0)) {
+      return NextResponse.json({ error: ERROR_MESSAGES.INVALID_COST }, { status: 400 });
     }
 
     // Fetch the team by name to get its ID and budget
@@ -121,6 +141,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return await saveDraftPick(existingPick, team.id, teamName, round, playerId, cost);
     }
   } catch (error) {
+    if (error instanceof AlreadyDraftedError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
     console.error("API POST /draftpicks: Error processing request:", error);
     return createErrorResponse(ERROR_MESSAGES.SAVE_FAILED, error, 500);
   }
@@ -225,6 +248,16 @@ async function saveDraftPick(
   let pick: any = null;
 
   await prisma.$transaction(async (prisma) => {
+    // A player can only be on one team. Checked inside the transaction (Serializable)
+    // so two admins picking the same player at the same moment can't both succeed.
+    const otherPick = await prisma.draftPick.findFirst({
+      where: { playerId, ...(existingPick ? { NOT: { id: existingPick.id } } : {}) },
+      include: { player: true, team: true },
+    });
+    if (otherPick) {
+      throw new AlreadyDraftedError(otherPick.player?.name ?? "This player", otherPick.team.name);
+    }
+
     // If there's an existing pick with a cost, refund it
     if (existingPick && existingPick.cost) {
       await prisma.team.update({
@@ -270,6 +303,13 @@ async function saveDraftPick(
         }
       });
     }
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }).catch((error) => {
+    if (error instanceof AlreadyDraftedError) throw error;
+    // Serializable conflict: another pick was saved at the same moment
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034") {
+      throw new AlreadyDraftedError("This player", "another team");
+    }
+    throw error;
   });
 
   // Make sure pick is defined before returning

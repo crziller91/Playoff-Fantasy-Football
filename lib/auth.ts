@@ -18,10 +18,12 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Please enter both email and password");
         }
 
-        // Find the user by email
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email }
-        });
+        // Find the user by email, ignoring capitalization. An exact match wins, in
+        // case accounts made before emails were lowercased differ only by case.
+        const email = credentials.email.trim();
+        const user =
+          (await prisma.user.findUnique({ where: { email } })) ??
+          (await prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } } }));
 
         // If no user or no hashed password, return null
         if (!user || !user.hashedPassword) {

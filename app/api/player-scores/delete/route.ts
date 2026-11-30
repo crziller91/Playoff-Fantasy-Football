@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requirePermission } from "@/lib/apiAuth";
 import prisma from "@/lib/prisma";
+import { checkScoreKey } from "@/lib/scoreValidation";
 
 // POST handler: Deletes a player score entry
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -11,11 +12,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const data = await request.json();
     const { playerId, round } = data;
 
-    if (!playerId || !round) {
-      return NextResponse.json(
-        { error: "Missing required fields: playerId and round are required" },
-        { status: 400 }
-      );
+    const invalid = checkScoreKey({ playerId, round });
+    if (invalid) {
+      return NextResponse.json({ error: invalid }, { status: 400 });
     }
 
     // Delete the player score entry

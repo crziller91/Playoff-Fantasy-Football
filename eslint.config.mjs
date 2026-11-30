@@ -13,6 +13,8 @@ const compat = new FlatCompat({
 });
 
 const config = [
+  // Build output and Claude Code's worktree copies aren't source code
+  { ignores: [".next/**", ".claude/**", "node_modules/**"] },
   ...nextCoreWebVitals,
   ...compat.extends("plugin:tailwindcss/recommended"),
   ...compat.extends("prettier"),

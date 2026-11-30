@@ -34,13 +34,25 @@ export default function LiveScoresPanel() {
   const [result, setResult] = useState<SyncResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const loadStatus = async () => {
+  const fetchStatus = async (): Promise<LiveStatus | null> => {
     const response = await fetch("/api/live-scores/settings");
-    if (response.ok) setStatus(await response.json());
+    return response.ok ? response.json() : null;
   };
 
+  const loadStatus = async () => {
+    const data = await fetchStatus();
+    if (data) setStatus(data);
+  };
+
+  // Load once on mount; state is only set when the request finishes
   useEffect(() => {
-    loadStatus();
+    let cancelled = false;
+    fetchStatus().then((data) => {
+      if (!cancelled && data) setStatus(data);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleToggle = async (enabled: boolean) => {

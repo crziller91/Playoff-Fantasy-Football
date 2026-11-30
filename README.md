@@ -77,7 +77,13 @@ For development with WebSocket support (for live draft updates):
 npm run dev:all
 ```
 
-This runs both the Next.js dev server and the WebSocket server concurrently.
+This runs both the Next.js dev server and the WebSocket server concurrently. Both read `SOCKET_SECRET` from `.env.development.local` (see below).
+
+### Real-time updates and `SOCKET_SECRET`
+
+Anyone can open the app and receive live draft and score updates without an account. Only signed-in admins and score editors can **send** them: the app gives them a short-lived signed pass (`GET /api/socket-token`), and the WebSocket server ignores messages from anyone without a valid one.
+
+Generate a secret (`openssl rand -hex 32`) and set the same `SOCKET_SECRET` on **both** Vercel and Render, and in `.env.development.local` for local development. Without it, viewers still get updates but nobody can send them.
 
 Open [http://localhost:3000](http://localhost:3000) in your browser to see the application.
 
@@ -152,6 +158,8 @@ NEXTAUTH_URL="http://localhost:3000"
 
 # WebSocket (optional, for development)
 NEXT_PUBLIC_SOCKET_URL="http://localhost:3001"
+# Same value on the app and the WebSocket server
+SOCKET_SECRET="generate-a-secret-here"
 ```
 
 See `.env.example` for reference.

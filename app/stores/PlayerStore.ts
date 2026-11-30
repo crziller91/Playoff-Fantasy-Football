@@ -19,7 +19,10 @@ export class PlayersStore {
 
     constructor(rootStore: RootStore) {
         this.rootStore = rootStore;
-        makeAutoObservable(this, { rootStore: false });
+        // excludeDrafted only reads state and is called while components render, so it
+        // must not be an action: an action there hides the read from MobX and flushes
+        // pending updates mid-render ("Cannot update a component while rendering...").
+        makeAutoObservable(this, { rootStore: false, excludeDrafted: false });
         this.loadDraftPicks();
     }
 
