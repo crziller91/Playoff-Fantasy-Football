@@ -66,6 +66,8 @@ export interface ExtendedPlayer extends Player {
   currentRound?: string; // Track which playoff round this score is for
   backupPlayerId?: number; // ID of backup QB (only for QB position)
   backupPlayerName?: string; // Name of backup QB for display
+  manualOverride?: boolean; // Score is locked: live auto-updates won't change it
+  autoUpdatedAt?: string; // When live auto-updates last changed this score (ISO)
 }
 
 export interface ScoreForm {
@@ -131,6 +133,10 @@ export interface ScoreModalProps {
   onFgCountChange: (value: string) => void;
   onFgYardageChange: (index: number, value: string) => void;
   onSubmit: () => Promise<void>;
+  lockScore: boolean;
+  onLockScoreChange: (locked: boolean) => void;
+  /** Called after the modal's ESPN auto-fill fills the form */
+  onAutoFilled: () => void;
 }
 
 // Props for the Scores tab

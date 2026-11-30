@@ -60,6 +60,11 @@ const SocketHandler = (req, res) => {
       socket.broadcast.emit("teamUpdate", data);
     });
 
+    // Live score results from an admin's "Update now" button (issue #13)
+    socket.on("liveScoresUpdate", (data) => {
+      socket.broadcast.emit("liveScoresUpdate", data);
+    });
+
     // Event for selected player updates
     socket.on("selectedPlayerUpdate", (data) => {
       console.log(

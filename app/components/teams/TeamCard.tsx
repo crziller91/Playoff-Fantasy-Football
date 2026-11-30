@@ -2,7 +2,7 @@ import { observer } from "mobx-react-lite";
 import { Card, Button, Badge, Spinner } from "flowbite-react";
 import { ExtendedPlayer } from "../../types";
 import { getOrderedTeamPicks, getTeamScore } from "../../utils/scoreCalculator";
-import { HiX, HiTrash, HiPlus, HiSparkles, HiRefresh } from "react-icons/hi";
+import { HiX, HiTrash, HiPlus, HiSparkles, HiRefresh, HiLockClosed } from "react-icons/hi";
 import { useStore } from "../../stores/StoreContext";
 
 // Map position to badge color
@@ -80,6 +80,10 @@ const TeamCard = observer(({
                         const score = playerData?.score || 0;
                         const showScore = hasPositiveScore(player.name) && !isDisabled;
                         const showZeroScore = hasScore && score === 0 && !isDisabled;
+                        // Locked scores are skipped by live auto-updates
+                        const lockIcon = hasScore && playerData?.manualOverride ? (
+                            <HiLockClosed className="mr-1 size-3" title="Locked: live updates won't change this score" />
+                        ) : null;
 
                         // Get backup QB info if available
                         const backupPlayerName = playerData?.backupPlayerName;
@@ -150,7 +154,7 @@ const TeamCard = observer(({
                                                         onViewStats(playerScores[player.name]);
                                                     }}
                                                 >
-                                                    {playerScores[player.name]?.score || 0} pts
+                                                    {lockIcon}{playerScores[player.name]?.score || 0} pts
                                                 </Button>
                                             )}
                                             {/* Show badge for disabled players */}
@@ -198,7 +202,7 @@ const TeamCard = observer(({
                                                     color={playerScores[player.name]?.scoreData ? "success" : "info"}
                                                     onClick={() => onEditScore(player as ExtendedPlayer)}
                                                 >
-                                                    {playerScores[player.name]?.scoreData ? `${playerScores[player.name]?.score || 0} pts` : <HiPlus className="size-4" />}
+                                                    {playerScores[player.name]?.scoreData ? <>{lockIcon}{playerScores[player.name]?.score || 0} pts</> : <HiPlus className="size-4" />}
                                                 </Button>
                                             )}
                                             {/* Show Clear Scores button if scores are entered */}

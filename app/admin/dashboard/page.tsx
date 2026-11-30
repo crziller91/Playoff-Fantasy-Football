@@ -12,6 +12,7 @@ import { useStore } from "@/app/stores/StoreContext";
 import GlobalBudgetSettings from "@/app/components/admin/GlobalBudgetSettings";
 import PlayerSyncPanel from "@/app/components/admin/PlayerSyncPanel";
 import PlayoffTeamsPanel from "@/app/components/admin/PlayoffTeamsPanel";
+import LiveScoresPanel from "@/app/components/admin/LiveScoresPanel";
 import { PermissionsProvider } from "@/app/contexts/PermissionsContext";
 
 // Force dynamic rendering - this page requires authentication and can't be statically generated
@@ -410,6 +411,9 @@ function AdminDashboardContent() {
 
             {/* Playoff teams (filters draftable players) */}
             <PlayoffTeamsPanel />
+
+            {/* Automatic live score updates */}
+            <LiveScoresPanel />
 
             {/* Teams management */}
             <div className="mb-8">

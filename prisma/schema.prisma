@@ -73,6 +73,10 @@ model PlayerScore {
   scoreData       String?  // JSON data of all player stats
   backupPlayerId  Int?     // ID of backup QB (only for QB position)
   backupPlayerName String? // Name of backup QB for display
+  // Set when someone saves this score by hand. The live poller never overwrites it (issue #13).
+  manualOverride  Boolean  @default(false)
+  // When the live poller last changed this score (null = never auto-updated)
+  autoUpdatedAt   DateTime?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -152,4 +156,14 @@ model ScoringRule {
 model PlayoffTeam {
   abbreviation String   @id // Sleeper team abbreviation, e.g. "BUF" (matches Player.team)
   createdAt    DateTime @default(now())
+}
+
+// Single row (id = 1) controlling automatic live score updates (issue #13).
+model LiveScoreSettings {
+  id           Int       @id @default(1)
+  enabled      Boolean   @default(true)
+  lastRunAt    DateTime? // Last time the poller ran a sync
+  lastUpdateAt DateTime? // Last time a sync changed at least one score
+  lastError    String?   // Error from the most recent failed sync, cleared on success
+  updatedAt    DateTime  @updatedAt
 }

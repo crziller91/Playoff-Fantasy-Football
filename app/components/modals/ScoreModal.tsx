@@ -1,8 +1,8 @@
-import { Modal, Button, Label, TextInput, Spinner, Alert } from "flowbite-react";
+import { Modal, Button, Label, TextInput, Spinner, Alert, Checkbox } from "flowbite-react";
 import { ScoreForm, FormErrors, ScoreModalProps } from "../../types";
 import { useState } from "react";
 import { searchPlayerStats } from "../../services/espnStatsService";
-import { HiSparkles, HiInformationCircle } from "react-icons/hi";
+import { HiSparkles, HiInformationCircle, HiLockClosed } from "react-icons/hi";
 
 export default function ScoreModal({
     isOpen,
@@ -15,7 +15,10 @@ export default function ScoreModal({
     onInputChange,
     onFgCountChange,
     onFgYardageChange,
-    onSubmit
+    onSubmit,
+    lockScore,
+    onLockScoreChange,
+    onAutoFilled
 }: ScoreModalProps) {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isAutoFilling, setIsAutoFilling] = useState(false);
@@ -79,6 +82,7 @@ export default function ScoreModal({
                     }
                 }
             });
+            onAutoFilled();
         } catch (error) {
             const errorMessage = error instanceof Error ? error.message : "Failed to fetch stats";
             setAutoFillError(errorMessage);
@@ -617,6 +621,22 @@ export default function ScoreModal({
                     </div>
 
                     {renderPositionFields()}
+                    <div className="flex items-start gap-2">
+                        <Checkbox
+                            id="lockScore"
+                            checked={lockScore}
+                            onChange={(e) => onLockScoreChange(e.target.checked)}
+                            className="mt-0.5"
+                        />
+                        <Label htmlFor="lockScore" className="flex flex-col">
+                            <span className="flex items-center gap-1">
+                                <HiLockClosed className="size-4" /> Lock this score
+                            </span>
+                            <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
+                                Live updates won&apos;t change a locked score. Typing a value locks it automatically.
+                            </span>
+                        </Label>
+                    </div>
                     <div className="w-full">
                         <Button 
                             onClick={handleSubmit}

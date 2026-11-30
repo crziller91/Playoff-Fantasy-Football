@@ -29,6 +29,7 @@ export class RootStore {
             this.socket.off('draftStatusUpdate');
             this.socket.off('teamUpdate');
             this.socket.off('selectedPlayerUpdate');
+            this.socket.off('liveScoresUpdate');
         }
 
         this.socket = socket;
@@ -98,6 +99,18 @@ export class RootStore {
                     toast.info(`New team "${data.teamName}" added`);
                 } else if (data.action === 'delete') {
                     toast.info(`Team "${data.teamName}" deleted`);
+                }
+            });
+
+            // Live auto-updates saved new scores on the server (issue #13)
+            socket.on('liveScoresUpdate', (data) => {
+                this.scoresStore.refreshScores();
+                this.scoresStore.setLastAutoUpdate(data?.ranAt || new Date().toISOString());
+                const count = data?.updated?.length || 0;
+                if (count > 0) {
+                    toast.info(`Live scores updated for ${count} player${count === 1 ? '' : 's'}${data.round ? ` (${data.round})` : ''}`, {
+                        toastId: 'live-scores-update',
+                    });
                 }
             });
 
