@@ -31,12 +31,12 @@ export interface ScoreboardGame {
   teams: GameTeam[];
 }
 
-/** List one postseason week's games from an ESPN scoreboard response. */
-export function parseScoreboard(scoreboard: any, week: number): ScoreboardGame[] {
+/** List one week's games from an ESPN scoreboard response (postseason unless seasonType says otherwise). */
+export function parseScoreboard(scoreboard: any, week: number, seasonType: number = 3): ScoreboardGame[] {
   const games: ScoreboardGame[] = [];
   for (const event of scoreboard?.events || []) {
     // Guard against ESPN returning a different week/season than we asked for.
-    if (event.season?.type !== undefined && event.season.type !== 3) continue;
+    if (event.season?.type !== undefined && event.season.type !== seasonType) continue;
     if (event.week?.number !== undefined && event.week.number !== week) continue;
 
     const competition = event.competitions?.[0];

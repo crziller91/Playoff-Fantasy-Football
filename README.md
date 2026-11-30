@@ -103,6 +103,18 @@ Setup:
 2. On Render, set `LIVE_SCORES_APP_URL` to the Vercel app URL.
 3. On GitHub, add a repository variable `SOCKET_SERVER_URL` (the Render URL). The `Live scores wake-up ping` workflow then keeps the free Render server awake on playoff game days.
 
+**Rehearsing on a regular-season Sunday (test mode).** Run everything locally against the dev database, with regular-season week `N` standing in for the Wild Card round. Never set these on Vercel or Render.
+
+```bash
+LIVE_SCORES_SECRET=localtest LIVE_SCORES_TEST_WEEK=N npm run dev
+```
+
+```bash
+LIVE_SCORES_SECRET=localtest LIVE_SCORES_APP_URL=http://localhost:3000 LIVE_SCORES_ALWAYS=1 ALLOWED_ORIGINS=http://localhost:3000 npm run socket
+```
+
+Draft a few players who are playing that day into the dev database, mark the draft finished, and leave the Scores tab open. It should update on its own while games are live.
+
 To check the scoring against a finished game before the playoffs:
 
 ```bash

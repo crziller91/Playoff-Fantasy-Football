@@ -77,8 +77,24 @@ export interface LiveSyncResult {
   ranAt: string;
 }
 
+/**
+ * TEST MODE — never set in production. LIVE_SCORES_TEST_WEEK=<n> makes regular-season
+ * week n stand in for the Wild Card round (other rounds have no games), so the whole
+ * live pipeline can be rehearsed on a regular-season Sunday against the dev database.
+ */
+function testWeek(): number | null {
+  const week = Number(process.env.LIVE_SCORES_TEST_WEEK);
+  return Number.isInteger(week) && week > 0 ? week : null;
+}
+
 /** Loads one round's games. */
 async function loadRound(round: string, seasonYear: number, fetchJson: JsonFetcher): Promise<ScoreboardGame[]> {
+  const regularWeek = testWeek();
+  if (regularWeek) {
+    if (round !== PLAYOFF_ROUNDS[0]) return [];
+    const scoreboard = await fetchJson(`${ESPN_BASE}/scoreboard?seasontype=2&week=${regularWeek}&dates=${seasonYear}`);
+    return parseScoreboard(scoreboard, regularWeek, 2);
+  }
   const week = ESPN_POSTSEASON_WEEK[round];
   const scoreboard = await fetchJson(`${ESPN_BASE}/scoreboard?seasontype=3&week=${week}&dates=${seasonYear}`);
   return parseScoreboard(scoreboard, week);
