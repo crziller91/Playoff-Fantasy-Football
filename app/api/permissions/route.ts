@@ -100,6 +100,19 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             }
         }
 
+        // Never remove admin rights from the last admin
+        if (updateData.isAdmin === false) {
+            const otherAdmins = await prisma.permission.count({
+                where: { isAdmin: true, NOT: { userId } },
+            });
+            if (otherAdmins === 0) {
+                return NextResponse.json(
+                    { error: "You can't remove the last admin. Make someone else an admin first." },
+                    { status: 400 }
+                );
+            }
+        }
+
         // Update or create permissions for the user
         const permissions = await prisma.permission.upsert({
             where: { userId },

@@ -2,7 +2,7 @@
 
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import { Button, Card, Label, TextInput, Alert } from "flowbite-react";
 import { HiInformationCircle, HiHome } from "react-icons/hi";
 import Link from "next/link";
@@ -12,29 +12,23 @@ function SignInForm() {
     const searchParams = useSearchParams();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
+    // Start with any error or success message carried in the URL
+    // (?error=CredentialsSignin from NextAuth, ?registered=true after sign-up)
+    const urlError = searchParams?.get("error") === "CredentialsSignin";
+    const [error, setError] = useState(() =>
+        urlError ? "Invalid email or password. Please try again." : ""
+    );
+    const [success, setSuccess] = useState(() =>
+        !urlError && searchParams?.get("registered") === "true"
+            ? "Registration successful! You can now sign in."
+            : ""
+    );
     const [isLoading, setIsLoading] = useState(false);
     const [validationErrors, setValidationErrors] = useState({
         email: false,
         emailFormat: false,
         password: false
     });
-
-    // Check for error or success in URL params
-    useEffect(() => {
-        if (searchParams) {
-            const errorType = searchParams.get("error");
-            const registered = searchParams.get("registered");
-
-            if (errorType === "CredentialsSignin") {
-                setError("Invalid email or password. Please try again.");
-            } else if (registered === "true") {
-                // Show success message for newly registered users
-                setSuccess("Registration successful! You can now sign in.");
-            }
-        }
-    }, [searchParams]);
 
     // Email validation function
     const isValidEmail = (email: string): boolean => {

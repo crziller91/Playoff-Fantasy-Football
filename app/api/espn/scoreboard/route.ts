@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rejectCrossSite } from "@/lib/espnProxy";
 
 /**
  * API proxy for ESPN's NFL scoreboard endpoint.
  * Query params (all numeric): seasontype, week, dates (season year).
  */
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  const forbidden = rejectCrossSite(request);
+  if (forbidden) return forbidden;
+
   try {
     const { searchParams } = new URL(request.url);
     const params = new URLSearchParams();

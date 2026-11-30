@@ -1,57 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { MAX_SEARCH_LENGTH, rejectCrossSite, searchEspn } from '@/lib/espnProxy';
 
 // Force dynamic rendering for this route
 export const dynamic = 'force-dynamic';
 
 /**
- * GET /api/espn/search
+ * GET /api/espn/search?query=...&type=player|team
  * Proxy endpoint to search for players on ESPN and avoid CORS issues
  */
 export async function GET(request: NextRequest) {
+  const forbidden = rejectCrossSite(request);
+  if (forbidden) return forbidden;
+
   try {
     const searchParams = request.nextUrl.searchParams;
-    const query = searchParams.get('query');
-    const type = searchParams.get('type') || 'player'; // Default to player, but allow team searches
+    const query = searchParams.get('query')?.trim();
+    const typeParam = searchParams.get('type') || 'player'; // Default to player, but allow team searches
 
-    if (!query) {
+    if (!query || query.length > MAX_SEARCH_LENGTH) {
       return NextResponse.json(
-        { error: 'Query parameter is required' },
+        { error: `Query is required and must be at most ${MAX_SEARCH_LENGTH} characters` },
         { status: 400 }
       );
     }
-
-    console.log(`Searching ESPN for: ${query} (type: ${type})`);
-
-    const espnUrl = `https://site.api.espn.com/apis/search/v2?query=${encodeURIComponent(query)}&limit=10&lang=en&region=us&type=${type}&sport=football&league=nfl`;
-
-    console.log(`Fetching from ESPN: ${espnUrl}`);
-
-    const response = await fetch(espnUrl, {
-      headers: {
-        'Accept': 'application/json',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Referer': 'https://www.espn.com/',
-        'Origin': 'https://www.espn.com',
-      },
-    });
-
-    if (!response.ok) {
-      console.error(`ESPN search API error: ${response.status} ${response.statusText}`);
-      return NextResponse.json(
-        { error: `ESPN API returned ${response.status}`, status: response.status },
-        { status: response.status }
-      );
+    if (typeParam !== 'player' && typeParam !== 'team') {
+      return NextResponse.json({ error: 'type must be "player" or "team"' }, { status: 400 });
     }
 
-    const data = await response.json();
-    console.log(`Successfully fetched search results from ESPN`);
-
+    const data = await searchEspn(query, typeParam);
     return NextResponse.json(data);
   } catch (error) {
     console.error('Error searching ESPN:', error);
+    const status = (error as { status?: number }).status;
     return NextResponse.json(
-      { error: 'Failed to search ESPN', details: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
+      { error: status ? `ESPN API returned ${status}` : 'Failed to search ESPN' },
+      { status: status || 500 }
     );
   }
 }

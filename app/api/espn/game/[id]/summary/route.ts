@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isEspnId, rejectCrossSite } from "@/lib/espnProxy";
 
 /**
  * API proxy for ESPN game summary endpoint
@@ -8,8 +9,14 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ): Promise<NextResponse> {
+  const forbidden = rejectCrossSite(request);
+  if (forbidden) return forbidden;
+
   try {
     const { id } = await params;
+    if (!isEspnId(id)) {
+      return NextResponse.json({ error: "Invalid game id" }, { status: 400 });
+    }
 
     const espnUrl = `https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${id}`;
 

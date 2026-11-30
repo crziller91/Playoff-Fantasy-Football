@@ -1,44 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ESPN_HEADERS, MAX_SEARCH_LENGTH, isEspnId, rejectCrossSite, searchEspn } from '@/lib/espnProxy';
 
 /**
  * GET /api/espn/player/headshot?playerName=Josh+Allen&teamName=Buffalo+Bills
  * Fetches player headshot from ESPN API by searching for the player
  */
 export async function GET(request: NextRequest) {
+  const forbidden = rejectCrossSite(request);
+  if (forbidden) return forbidden;
+
   try {
     const searchParams = request.nextUrl.searchParams;
     const playerName = searchParams.get('playerName');
     const teamName = searchParams.get('teamName');
 
-    if (!playerName) {
+    if (!playerName || playerName.length > MAX_SEARCH_LENGTH || (teamName && teamName.length > MAX_SEARCH_LENGTH)) {
       return NextResponse.json(
-        { error: 'Player name is required' },
+        { error: `Player name is required and names must be at most ${MAX_SEARCH_LENGTH} characters` },
         { status: 400 }
       );
     }
 
     console.log(`Fetching headshot for player: ${playerName}${teamName ? ` (${teamName})` : ''}`);
 
-    // Step 1: Search for the player to get their ESPN ID using the existing search endpoint
-    const searchUrl = `/api/espn/search?query=${encodeURIComponent(playerName)}`;
-
-    console.log(`Searching ESPN via: ${searchUrl}`);
-
-    const searchResponse = await fetch(`${request.nextUrl.origin}${searchUrl}`, {
-      headers: {
-        'Accept': 'application/json',
-      },
-    });
-
-    if (!searchResponse.ok) {
-      console.error(`ESPN Search API error: ${searchResponse.status} ${searchResponse.statusText}`);
+    // Step 1: Search ESPN for the player to get their ESPN ID
+    let searchData: any;
+    try {
+      searchData = await searchEspn(playerName);
+    } catch (error) {
+      const status = (error as { status?: number }).status || 502;
+      console.error(`ESPN Search API error: ${status}`);
       return NextResponse.json(
-        { error: `ESPN Search API returned ${searchResponse.status}`, status: searchResponse.status },
-        { status: searchResponse.status }
+        { error: `ESPN Search API returned ${status}`, status },
+        { status }
       );
     }
-
-    const searchData = await searchResponse.json();
     console.log('Search response received');
 
     // Find player results
@@ -106,7 +102,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    if (!athleteId) {
+    if (!isEspnId(athleteId)) {
       console.warn(`Could not extract athlete ID for: ${playerName}`);
       return NextResponse.json(
         { error: 'Could not find player ID', headshot: null },
@@ -122,12 +118,7 @@ export async function GET(request: NextRequest) {
     console.log(`Fetching player data: ${playerUrl}`);
 
     const playerResponse = await fetch(playerUrl, {
-      headers: {
-        'Accept': 'application/json',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Referer': 'https://www.espn.com/',
-        'Origin': 'https://www.espn.com',
-      },
+      headers: ESPN_HEADERS,
     });
 
     if (!playerResponse.ok) {
@@ -168,7 +159,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('Error fetching player headshot:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch player headshot', details: error instanceof Error ? error.message : 'Unknown error', headshot: null },
+      { error: 'Failed to fetch player headshot', headshot: null },
       { status: 500 }
     );
   }

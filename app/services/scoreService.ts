@@ -58,7 +58,7 @@ export const savePlayerScore = async (
   return response.json();
 };
 
-// Update the deletePlayerScore function in usePlayerScores hook
+// Delete a player's score for one round
 export const deletePlayerScore = async (
   playerId: number,
   round: string

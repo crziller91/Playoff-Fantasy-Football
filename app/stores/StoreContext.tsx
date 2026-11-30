@@ -2,7 +2,7 @@
 
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { RootStore } from './RootStore';
-import { useSocket } from '../hooks/useSocket';
+import { useSocket, useSocketSessionSync } from '../hooks/useSocket';
 
 // Create the context
 const StoreContext = createContext<RootStore | null>(null);
@@ -25,6 +25,12 @@ const getRootStore = (): RootStore => {
   return browserRootStore;
 };
 
+// Renders nothing; keeps the socket's pass in step with who is signed in
+const SocketSessionSync = () => {
+  useSocketSessionSync();
+  return null;
+};
+
 // Create a provider component
 export const StoreProvider = ({ children }: { children: ReactNode }) => {
   const [rootStore] = useState(getRootStore);
@@ -37,6 +43,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <StoreContext.Provider value={rootStore}>
+      <SocketSessionSync />
       {children}
     </StoreContext.Provider>
   );

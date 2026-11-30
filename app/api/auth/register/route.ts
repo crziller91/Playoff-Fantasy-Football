@@ -4,10 +4,12 @@ import prisma from "@/lib/prisma";
 
 export async function POST(request: NextRequest) {
     try {
-        const { name, email, password } = await request.json();
+        const { name, email: rawEmail, password } = await request.json();
+        // Emails are stored lowercase so sign-in works however they're typed
+        const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
 
         // Validate the inputs
-        if (!name || !email || !password) {
+        if (!name || !email || !password || typeof name !== "string" || typeof password !== "string") {
             return NextResponse.json(
                 { error: "Missing required fields" },
                 { status: 400 }
@@ -15,8 +17,8 @@ export async function POST(request: NextRequest) {
         }
 
         // Check if user already exists
-        const existingUser = await prisma.user.findUnique({
-            where: { email },
+        const existingUser = await prisma.user.findFirst({
+            where: { email: { equals: email, mode: "insensitive" } },
         });
 
         if (existingUser) {

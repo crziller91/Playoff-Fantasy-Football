@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requirePermission } from "@/lib/apiAuth";
 import prisma from "@/lib/prisma";
+import { checkScoreInput } from "@/lib/scoreValidation";
 import type { PlayerPosition } from "@/app/types";
 
 // GET handler: Retrieves all player scores
@@ -68,11 +69,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         // Only change the live-update lock when the caller says so
         const overrideField = typeof manualOverride === "boolean" ? { manualOverride } : {};
 
-        if (!playerId || !round) {
-            return NextResponse.json(
-                { error: "Missing required fields: playerId and round are required" },
-                { status: 400 }
-            );
+        const invalid = checkScoreInput(data);
+        if (invalid) {
+            return NextResponse.json({ error: invalid }, { status: 400 });
         }
 
         // Find player to ensure it exists
