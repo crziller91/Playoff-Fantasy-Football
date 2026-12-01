@@ -108,7 +108,7 @@ export default function LiveScoresPanel() {
             </p>
           )}
         </div>
-        <div className="flex flex-col items-end gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           <ToggleSwitch
             checked={!!status?.enabled}
             label={status?.enabled ? "Auto-updates on" : "Auto-updates off"}

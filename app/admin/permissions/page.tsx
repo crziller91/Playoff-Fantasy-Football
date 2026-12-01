@@ -2,11 +2,10 @@
 
 import { useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
-import { Card, Table, Spinner, Alert, Checkbox, Button } from "flowbite-react";
-import { usePermissions, PermissionsProvider } from "@/app/contexts/PermissionsContext";
+import { Card, Table, Spinner, Alert, Checkbox } from "flowbite-react";
+import { usePermissions } from "@/app/contexts/PermissionsContext";
 import { redirect } from "next/navigation";
-import { HiCheckCircle, HiLockClosed, HiHome } from "react-icons/hi";
-import Link from "next/link";
+import { HiCheckCircle, HiLockClosed } from "react-icons/hi";
 
 // Force dynamic rendering - this page requires authentication and can't be statically generated
 export const dynamic = 'force-dynamic';
@@ -178,31 +177,23 @@ function PermissionsPageContent() {
     // Redirect if not admin
     if (!permissionsLoading && !isAdmin) {
         return (
-            <div className="container mx-auto my-8 px-4">
-                <Alert color="failure">
-                    <p>You do not have permission to access this page.</p>
-                    <p>Only administrators can manage user permissions.</p>
-                </Alert>
-                <div className="mt-4">
-                    <Button as={Link} href="/" color="light">
-                        Return Home
-                    </Button>
-                </div>
-            </div>
+            <Alert color="failure">
+                <p>You do not have permission to access this page.</p>
+                <p>Only administrators can manage user permissions.</p>
+            </Alert>
         );
     }
 
     if (loading || permissionsLoading) {
         return (
-            <div className="flex h-screen items-center justify-center">
+            <div className="flex h-64 items-center justify-center">
                 <Spinner size="xl" />
             </div>
         );
     }
 
     return (
-        <div className="container mx-auto my-8 px-4">
-            <h1 className="mb-6 text-2xl font-bold">User Permissions</h1>
+        <div>
 
             {error && (
                 <Alert color="failure" className="mb-4">
@@ -292,24 +283,11 @@ function PermissionsPageContent() {
                 </Table>
             </Card>
 
-            <div className="mt-6 flex">
-                <Button
-                    as={Link} href="/?tab=draft"
-                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                    color="light"
-                >
-                    <HiHome className="mr-2 size-5" />
-                    Return Home
-                </Button>
-            </div>
         </div>
     );
 }
 
+// PermissionsProvider, the navbar and the page header come from app/admin/layout.tsx
 export default function PermissionsPage() {
-    return (
-        <PermissionsProvider>
-            <PermissionsPageContent />
-        </PermissionsProvider>
-    );
+    return <PermissionsPageContent />;
 }

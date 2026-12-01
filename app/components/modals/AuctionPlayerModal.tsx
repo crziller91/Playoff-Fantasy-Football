@@ -3,10 +3,11 @@
 import { Modal, Button, Label, TextInput, Alert } from "flowbite-react";
 import { useState, useMemo, useEffect } from "react";
 import { Player, DraftPicks } from "../../types";
-import { HiExclamation } from "react-icons/hi";
+import { HiArrowLeft, HiExclamation } from "react-icons/hi";
 import { legendColors } from "../../data/positionColors";
 import { DraftManager } from "../../domain/DraftManager";
 import Image from "next/image";
+import SelectableTileGrid from "../ui/SelectableTileGrid";
 
 interface AuctionPlayerModalProps {
     isOpen: boolean;
@@ -151,6 +152,18 @@ export default function AuctionPlayerModal({
         }
     };
 
+    const handleSelectTeam = (team: string) => {
+        setSelectedTeam(team);
+        setError("");
+    };
+
+    const handleBack = () => {
+        setSelectedTeam("");
+        setCost("");
+        setError("");
+        setAlertDismissed(true);
+    };
+
     const handleDismissAlert = () => {
         setAlertDismissed(true);
     };
@@ -160,48 +173,48 @@ export default function AuctionPlayerModal({
     const positionBgColor = legendColors[player.position] || "#6B7280";
 
     return (
-        <Modal show={isOpen} size="lg" onClose={handleClose} popup>
+        <Modal show={isOpen} size="2xl" onClose={handleClose} popup>
             <Modal.Header />
             <Modal.Body>
-                <div className="space-y-6">
+                <div className="space-y-5">
                     <div className="text-center">
                         <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
                             Player Up For Auction
                         </h3>
                     </div>
 
-                    {/* Player Info Card */}
-                    <div className="rounded-lg border border-gray-200 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-800">
-                        <div className="flex flex-col items-center gap-4">
-                            {/* Player Photo or Position Badge */}
-                            <div className="flex size-32 items-center justify-center overflow-hidden rounded-full border-4 border-gray-300 bg-gray-200">
-                                {isLoadingHeadshot ? (
-                                    <div className="flex items-center justify-center">
-                                        <div className="size-8 animate-spin rounded-full border-4 border-gray-300 border-t-blue-600"></div>
-                                    </div>
-                                ) : headshotUrl ? (
-                                    <Image
-                                        src={headshotUrl}
-                                        alt={player.name}
-                                        width={128}
-                                        height={128}
-                                        className="scale-150 object-cover"
-                                        unoptimized
-                                    />
-                                ) : (
-                                    <span className="text-4xl font-bold text-gray-500">
-                                        {player.position}
-                                    </span>
-                                )}
-                            </div>
+                    {/* Player Info Card - compact so the team list stays in view */}
+                    <div className="flex items-center justify-center gap-5 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
+                        {/* Player Photo or Position Badge */}
+                        <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-gray-300 bg-gray-200">
+                            {isLoadingHeadshot ? (
+                                <div className="flex items-center justify-center">
+                                    <div className="size-8 animate-spin rounded-full border-4 border-gray-300 border-t-blue-600"></div>
+                                </div>
+                            ) : headshotUrl ? (
+                                <Image
+                                    src={headshotUrl}
+                                    alt={player.name}
+                                    width={96}
+                                    height={96}
+                                    className="scale-150 object-cover"
+                                    unoptimized
+                                />
+                            ) : (
+                                <span className="text-3xl font-bold text-gray-500">
+                                    {player.position}
+                                </span>
+                            )}
+                        </div>
 
+                        <div className="min-w-0">
                             {/* Player Name */}
-                            <h4 className="text-2xl font-bold text-gray-900 dark:text-white">
+                            <h4 className="truncate text-2xl font-bold text-gray-900 dark:text-white">
                                 {player.name}
                             </h4>
 
                             {/* Player Details */}
-                            <div className="flex gap-4">
+                            <div className="mt-2 flex flex-wrap gap-2">
                                 <span
                                     className="rounded-full px-4 py-1 text-sm font-semibold text-white"
                                     style={{ backgroundColor: positionBgColor }}
@@ -217,86 +230,85 @@ export default function AuctionPlayerModal({
                         </div>
                     </div>
 
-                    {/* Budget Error Alert - Dismissible */}
-                    {budgetError && showAlert && (
-                        <Alert
-                            color="failure"
-                            icon={HiExclamation}
-                            onDismiss={handleDismissAlert}
-                        >
-                            <span className="font-medium">Budget Error!</span> {budgetError}
-                        </Alert>
-                    )}
-
-                    {/* Team Selection - Click to Select */}
-                    <div>
-                        <div className="mb-2 block">
-                            <Label color={error && !selectedTeam ? "failure" : undefined}>
-                                Which team won this player?
-                            </Label>
-                        </div>
-                        <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
-                            <div className="space-y-2">
-                                {eligibleTeams.map((team) => {
-                                    const maxBid = getMaxBid(team);
-                                    const isSelected = selectedTeam === team;
-                                    return (
-                                        <div
-                                            key={team}
-                                            onClick={() => {
-                                                setSelectedTeam(team);
-                                                setError("");
-                                            }}
-                                            className={`flex cursor-pointer justify-between rounded px-3 py-2 transition-colors ${
-                                                isSelected
-                                                    ? 'bg-blue-100 font-semibold dark:bg-blue-900'
-                                                    : 'bg-gray-50 text-gray-500 hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600'
-                                            }`}
-                                        >
-                                            <span>{team}</span>
-                                            <span>${maxBid}</span>
-                                        </div>
-                                    );
-                                })}
+                    {!selectedTeam ? (
+                        <>
+                            {/* Step 1: pick the winning team - clicking a tile moves to the price step */}
+                            <div>
+                                <div className="mb-2 block">
+                                    <Label>Which team won this player?</Label>
+                                </div>
+                                <SelectableTileGrid
+                                    ariaLabel="Which team won this player?"
+                                    value={selectedTeam}
+                                    onChange={handleSelectTeam}
+                                    options={eligibleTeams.map((team) => ({
+                                        value: team,
+                                        label: team,
+                                        sublabel: (
+                                            <>
+                                                Max bid <span className="font-semibold">${getMaxBid(team)}</span>
+                                            </>
+                                        ),
+                                    }))}
+                                />
+                                {eligibleTeams.length === 0 && (
+                                    <p className="mt-2 text-sm text-red-600">
+                                        No teams can select this player due to position restrictions.
+                                    </p>
+                                )}
                             </div>
-                        </div>
-                        {eligibleTeams.length === 0 && (
-                            <p className="mt-2 text-sm text-red-600">
-                                No teams can select this player due to position restrictions.
-                            </p>
-                        )}
-                    </div>
+                        </>
+                    ) : (
+                        <>
+                            {/* Step 2: enter what the winning team paid */}
+                            <div className="text-center">
+                                <Label htmlFor="cost" className="text-xl font-semibold">
+                                    How much did <span className="font-bold">{selectedTeam}</span> pay for{" "}
+                                    <span className="font-bold">{player.name}</span>?
+                                </Label>
+                                <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                                    Max bid <span className="font-semibold">${getMaxBid(selectedTeam)}</span>
+                                </p>
+                            </div>
 
-                    {/* Cost Input */}
-                    <div>
-                        <div className="mb-2 block">
-                            <Label htmlFor="cost" color={error && cost === "" ? "failure" : undefined}>
-                                Purchase Price
-                            </Label>
-                        </div>
-                        <TextInput
-                            id="cost"
-                            type="text"
-                            value={cost}
-                            onChange={handleCostChange}
-                            onKeyDown={handleKeyDown}
-                            color={error && cost === "" ? "failure" : undefined}
-                            helperText={error || undefined}
-                            placeholder="Enter amount"
-                            autoFocus={false}
-                            required
-                        />
-                    </div>
+                            {/* Budget Error Alert - Dismissible */}
+                            {budgetError && showAlert && (
+                                <Alert
+                                    color="failure"
+                                    icon={HiExclamation}
+                                    onDismiss={handleDismissAlert}
+                                >
+                                    <span className="font-medium">Budget Error!</span> {budgetError}
+                                </Alert>
+                            )}
 
-                    {/* Action Buttons */}
-                    <div className="flex justify-center gap-4">
-                        <Button onClick={handleSubmit} size="lg">
-                            Confirm Purchase
-                        </Button>
-                        <Button color="gray" onClick={handleClose} size="lg">
-                            Cancel
-                        </Button>
-                    </div>
+                            <div>
+                                <TextInput
+                                    id="cost"
+                                    type="text"
+                                    inputMode="numeric"
+                                    value={cost}
+                                    onChange={handleCostChange}
+                                    onKeyDown={handleKeyDown}
+                                    color={error ? "failure" : undefined}
+                                    helperText={error || undefined}
+                                    placeholder="Enter amount"
+                                    autoFocus
+                                    required
+                                />
+                            </div>
+
+                            <div className="flex justify-center gap-4">
+                                <Button color="gray" onClick={handleBack} size="lg">
+                                    <HiArrowLeft className="mr-2 size-5" />
+                                    Back
+                                </Button>
+                                <Button onClick={handleSubmit} size="lg">
+                                    Confirm Purchase
+                                </Button>
+                            </div>
+                        </>
+                    )}
                 </div>
             </Modal.Body>
         </Modal>

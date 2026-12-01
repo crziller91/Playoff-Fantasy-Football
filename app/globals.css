@@ -5,7 +5,16 @@
 html,
 body {
   background-color: #ffffff; /* Matches bg-gray-100 */
-  height: 100%; /* Ensures body fills the viewport */
+}
+
+html {
+  height: 100%;
+}
+
+/* min-height (not height) so the body grows with long pages; a fixed-height body
+   made the sticky navbar scroll away once you passed the first screen */
+body {
+  min-height: 100%;
 }
 
 /* Prevent layout shifts by fixing container heights */
