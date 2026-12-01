@@ -1,7 +1,7 @@
 "use client";
 
 import { observer } from "mobx-react-lite";
-import { Button } from "flowbite-react";
+import { Button, Tooltip } from "flowbite-react";
 import { Player, Team } from "../../types";
 import { positionColors } from "../../data/positionColors";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -52,6 +52,9 @@ const PlayerDropdown = observer(({
     left: number;
   } | null>(null);
   const [isMounted, setIsMounted] = useState(false);
+  // Only show the full-name tooltip when the name is actually cut off with "…"
+  const [isNameTruncated, setIsNameTruncated] = useState(false);
+  const nameRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     setIsMounted(true);
@@ -165,39 +168,57 @@ const PlayerDropdown = observer(({
   );
 
   return (
-    <div className="relative">
-      <Button
-        theme={{
-          disabled: 'opacity-100',
-        }}
-        ref={buttonRef}
-        onClick={handleButtonClick}
-        color={
-          selectedPlayer ? positionColors[selectedPlayer.position] : "gray"
+    <div
+      className="relative"
+      onMouseEnter={() => {
+        const el = nameRef.current;
+        setIsNameTruncated(!!el && el.scrollWidth > el.clientWidth);
+      }}
+    >
+      <Tooltip
+        content={
+          selectedPlayer
+            ? [selectedPlayer.name, selectedPlayer.teamName && getTeamAbbreviation(selectedPlayer.teamName)]
+                .filter(Boolean)
+                .join(" ")
+            : ""
         }
-        className="relative w-full justify-start text-sm"
-        disabled={isDraftFinished || !canEdit}
+        theme={{ target: "w-full" }}
+        className={selectedPlayer && isNameTruncated ? undefined : "hidden"}
       >
-        <span className="truncate pr-10">
-          {selectedPlayer ? (
-            <>
-              {selectedPlayer.name}
-              {selectedPlayer.teamName && (
-                <span className="ml-1 text-xs opacity-70">
-                  {getTeamAbbreviation(selectedPlayer.teamName)}
-                </span>
-              )}
-            </>
-          ) : (
-            `Pick ${team} P${pick}`
-          )}
-        </span>
-        {selectedPlayer?.cost !== undefined && selectedPlayer.cost !== null && (
-          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold">
-            ${selectedPlayer.cost}
+        <Button
+          theme={{
+            disabled: 'opacity-100',
+          }}
+          ref={buttonRef}
+          onClick={handleButtonClick}
+          color={
+            selectedPlayer ? positionColors[selectedPlayer.position] : "gray"
+          }
+          className="relative w-full justify-start text-sm [&>span]:w-full [&>span]:min-w-0 [&>span]:items-center"
+          disabled={isDraftFinished || !canEdit}
+        >
+          <span ref={nameRef} className="min-w-0 flex-1 truncate text-left">
+            {selectedPlayer ? (
+              <>
+                {selectedPlayer.name}
+                {selectedPlayer.teamName && (
+                  <span className="ml-1 text-xs opacity-70">
+                    {getTeamAbbreviation(selectedPlayer.teamName)}
+                  </span>
+                )}
+              </>
+            ) : (
+              `Pick ${team} P${pick}`
+            )}
           </span>
-        )}
-      </Button>
+          {selectedPlayer?.cost !== undefined && selectedPlayer.cost !== null && (
+            <span className="ml-2 shrink-0 text-xs font-bold">
+              ${selectedPlayer.cost}
+            </span>
+          )}
+        </Button>
+      </Tooltip>
       {isOpen &&
         dropdownPosition &&
         isMounted &&

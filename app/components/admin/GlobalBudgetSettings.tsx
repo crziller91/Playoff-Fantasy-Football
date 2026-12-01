@@ -32,49 +32,47 @@ export default function GlobalBudgetSettings({
     };
 
     return (
-        <div className="mb-8">
-            <div className="mb-4">
-                <h2 className="text-xl font-semibold">Global Budget Settings</h2>
+        <Card className="mb-8">
+            <div>
+                <h2 className="text-xl font-semibold">Team Budget</h2>
                 <p className="text-sm text-gray-500">
                     Set the budget amount for all teams. This will also be the default when resetting teams.
                 </p>
             </div>
 
-            <Card>
-                <form onSubmit={handleSubmit} className="flex items-end gap-4">
-                    <div className="flex-1">
-                        <div className="mb-2 block">
-                            <Label htmlFor="globalBudget" value="Budget for all teams" />
-                        </div>
-                        <TextInput
-                            id="globalBudget"
-                            placeholder="200"
-                            value={budget}
-                            onChange={(e) => {
-                                setBudget(e.target.value);
-                                setIsValid(true);
-                            }}
-                            disabled={draftFinished || isLoading}
-                            color={isValid ? undefined : "failure"}
-                            helperText={!isValid ? "Budget must be a positive number" : undefined}
-                        />
+            <form onSubmit={handleSubmit} className="flex items-end gap-4">
+                <div className="flex-1">
+                    <div className="mb-2 block">
+                        <Label htmlFor="globalBudget" value="Budget for all teams" />
                     </div>
-                    <Button
-                        type="submit"
+                    <TextInput
+                        id="globalBudget"
+                        placeholder="200"
+                        value={budget}
+                        onChange={(e) => {
+                            setBudget(e.target.value);
+                            setIsValid(true);
+                        }}
                         disabled={draftFinished || isLoading}
-                        color={draftFinished ? "gray" : "success"}
-                    >
-                        {isLoading ? (
-                            <>
-                                <Spinner size="sm" className="mr-2" />
-                                Saving...
-                            </>
-                        ) : (
-                            "Save Budget"
-                        )}
-                    </Button>
-                </form>
-            </Card>
-        </div>
+                        color={isValid ? undefined : "failure"}
+                        helperText={!isValid ? "Budget must be a positive number" : undefined}
+                    />
+                </div>
+                <Button
+                    type="submit"
+                    disabled={draftFinished || isLoading}
+                    color={draftFinished ? "gray" : "success"}
+                >
+                    {isLoading ? (
+                        <>
+                            <Spinner size="sm" className="mr-2" />
+                            Saving...
+                        </>
+                    ) : (
+                        "Save Budget"
+                    )}
+                </Button>
+            </form>
+        </Card>
     );
 } 

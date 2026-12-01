@@ -125,15 +125,16 @@ const NavigationBar = observer(() => {
                   </div>
                 </DropdownItem>
 
-                {/* Reset All - only for admins */}
+                {/* Reset draft & scores - only for admins */}
                 <>
                   <Dropdown.Divider />
                   <DropdownItem onClick={() => setOpenResetModal(true)}>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 text-red-600">
                       <BiReset />
-                      <span>Reset All</span>
+                      <span>Reset Draft &amp; Scores</span>
                     </div>
                   </DropdownItem>
+                  <Dropdown.Divider />
                 </>
                 <DropdownItem onClick={() => setOpenSignOutModal(true)}>
                   <div className="flex items-center gap-2">

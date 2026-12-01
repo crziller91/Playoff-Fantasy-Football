@@ -2,18 +2,16 @@
 
 import { useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
-import { Card, Table, Spinner, Alert, Button, TextInput, Modal, Label } from "flowbite-react";
+import { Badge, Card, Table, Spinner, Alert, Button, TextInput, Modal, Label, Tabs, TabItem } from "flowbite-react";
 import { usePermissions } from "@/app/contexts/PermissionsContext";
 import { redirect } from "next/navigation";
-import { HiCheckCircle, HiPencil, HiTrash, HiPlus, HiHome } from "react-icons/hi";
-import Link from "next/link";
+import { HiChartBar, HiCheckCircle, HiClock, HiCurrencyDollar, HiLockClosed, HiPencil, HiPlus, HiTrash, HiUserGroup, HiUsers } from "react-icons/hi";
 import ScoringRulesEditor from "@/app/components/admin/ScoringRulesEditor";
 import { useStore } from "@/app/stores/StoreContext";
 import GlobalBudgetSettings from "@/app/components/admin/GlobalBudgetSettings";
 import PlayerSyncPanel from "@/app/components/admin/PlayerSyncPanel";
 import PlayoffTeamsPanel from "@/app/components/admin/PlayoffTeamsPanel";
 import LiveScoresPanel from "@/app/components/admin/LiveScoresPanel";
-import { PermissionsProvider } from "@/app/contexts/PermissionsContext";
 
 // Force dynamic rendering - this page requires authentication and can't be statically generated
 export const dynamic = 'force-dynamic';
@@ -351,31 +349,37 @@ function AdminDashboardContent() {
     // Redirect if not admin
     if (!permissionsLoading && !isAdmin) {
         return (
-            <div className="container mx-auto my-8 px-4">
-                <Alert color="failure">
-                    <p>You do not have permission to access this page.</p>
-                    <p>Only administrators can manage teams and draft settings.</p>
-                </Alert>
-                <div className="mt-4">
-                    <Button as={Link} href="/" color="light">
-                        Return Home
-                    </Button>
-                </div>
-            </div>
+            <Alert color="failure">
+                <p>You do not have permission to access this page.</p>
+                <p>Only administrators can manage teams and draft settings.</p>
+            </Alert>
         );
     }
 
     if (loading || permissionsLoading) {
         return (
-            <div className="flex h-screen items-center justify-center">
+            <div className="flex h-64 items-center justify-center">
                 <Spinner size="xl" />
             </div>
         );
     }
 
     return (
-        <div className="container mx-auto my-8 px-4 pb-8">
-            <h1 className="mb-6 text-2xl font-bold">Admin Dashboard</h1>
+        <div>
+            {/* At-a-glance league status */}
+            <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <StatCard icon={HiUserGroup} label="Teams" value={teams.length} />
+                <StatCard icon={HiCurrencyDollar} label="Budget per team" value={`$${globalBudget}`} />
+                <StatCard
+                    icon={draftFinished ? HiLockClosed : HiClock}
+                    label="Draft status"
+                    value={
+                        <Badge color={draftFinished ? "success" : "warning"} size="sm" className="w-fit">
+                            {draftFinished ? "Complete" : "In progress"}
+                        </Badge>
+                    }
+                />
+            </div>
 
             {/* Draft status warning */}
             {draftFinished && (
@@ -387,106 +391,115 @@ function AdminDashboardContent() {
 
             {/* Error/Success messages */}
             {error && (
-                <Alert color="failure" className="mb-4">
+                <Alert color="failure" className="mb-4" onDismiss={() => setError(null)}>
                     {error}
                 </Alert>
             )}
 
             {successMessage && (
-                <Alert color="success" className="mb-4" icon={HiCheckCircle}>
+                <Alert color="success" className="mb-4" icon={HiCheckCircle} onDismiss={() => setSuccessMessage(null)}>
                     {successMessage}
                 </Alert>
             )}
 
-            {/* Global Budget Settings */}
-            <GlobalBudgetSettings
-                currentBudget={globalBudget}
-                onSaveBudget={handleSaveGlobalBudget}
-                isLoading={savingBudget}
-                draftFinished={draftFinished}
-            />
+            <Tabs aria-label="Admin sections" variant="underline">
+                <TabItem active title="League" icon={HiUserGroup}>
+                    <GlobalBudgetSettings
+                        currentBudget={globalBudget}
+                        onSaveBudget={handleSaveGlobalBudget}
+                        isLoading={savingBudget}
+                        draftFinished={draftFinished}
+                    />
 
-            {/* NFL player sync */}
-            <PlayerSyncPanel />
+                    {/* Teams management */}
+                    <Card className="mb-8">
+                        <div className="flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <h2 className="text-xl font-semibold">Teams</h2>
+                                <p className="text-sm text-gray-500">
+                                    {teams.length} {teams.length === 1 ? "team" : "teams"} in the league. Team changes are locked once the draft is complete.
+                                </p>
+                            </div>
+                            <Button
+                                onClick={() => setShowAddModal(true)}
+                                disabled={draftFinished}
+                                color={draftFinished ? "gray" : "success"}
+                            >
+                                <HiPlus className="mr-1 size-5" />
+                                Add Team
+                            </Button>
+                        </div>
 
-            {/* Playoff teams (filters draftable players) */}
-            <PlayoffTeamsPanel />
+                        <div className="overflow-x-auto">
+                            <Table hoverable>
+                                <Table.Head>
+                                    <Table.HeadCell>Team</Table.HeadCell>
+                                    <Table.HeadCell>Budget left</Table.HeadCell>
+                                    <Table.HeadCell>
+                                        <span className="sr-only">Actions</span>
+                                    </Table.HeadCell>
+                                </Table.Head>
+                                <Table.Body className="divide-y">
+                                    {teams.length > 0 ? (
+                                        teams.map((team) => (
+                                            <Table.Row key={team.id} className="bg-white">
+                                                <Table.Cell className="font-medium text-gray-900">
+                                                    {team.name}
+                                                </Table.Cell>
+                                                <Table.Cell>${team.budget}</Table.Cell>
+                                                <Table.Cell>
+                                                    <div className="flex justify-end gap-2">
+                                                        <Button
+                                                            size="xs"
+                                                            color="success"
+                                                            onClick={() => openEditModal(team)}
+                                                            disabled={draftFinished}
+                                                        >
+                                                            <HiPencil className="mr-1 size-4" />
+                                                            Rename
+                                                        </Button>
+                                                        <Button
+                                                            size="xs"
+                                                            color="failure"
+                                                            onClick={() => openDeleteModal(team)}
+                                                            disabled={draftFinished}
+                                                        >
+                                                            <HiTrash className="mr-1 size-4" />
+                                                            Delete
+                                                        </Button>
+                                                    </div>
+                                                </Table.Cell>
+                                            </Table.Row>
+                                        ))
+                                    ) : (
+                                        <Table.Row>
+                                            <Table.Cell colSpan={3} className="text-center text-gray-500">
+                                                No teams found. Add a team to get started.
+                                            </Table.Cell>
+                                        </Table.Row>
+                                    )}
+                                </Table.Body>
+                            </Table>
+                        </div>
+                    </Card>
+                </TabItem>
 
-            {/* Automatic live score updates */}
-            <LiveScoresPanel />
+                <TabItem title="Players" icon={HiUsers}>
+                    {/* NFL player sync */}
+                    <PlayerSyncPanel />
 
-            {/* Teams management */}
-            <div className="mb-8">
-                <div className="mb-4 flex items-center justify-between">
-                    <h2 className="text-xl font-semibold">Teams Management</h2>
-                    <Button
-                        onClick={() => setShowAddModal(true)}
-                        disabled={draftFinished}
-                        color={draftFinished ? "gray" : "success"}
-                    >
-                        <HiPlus className="mr-1 size-5" />
-                        Add Team
-                    </Button>
-                </div>
+                    {/* Playoff teams (filters draftable players) */}
+                    <PlayoffTeamsPanel />
+                </TabItem>
 
-                <Card>
-                    <Table>
-                        <Table.Head>
-                            <Table.HeadCell>Team Name</Table.HeadCell>
-                            <Table.HeadCell>Actions</Table.HeadCell>
-                        </Table.Head>
-                        <Table.Body>
-                            {teams.length > 0 ? (
-                                teams.map((team) => (
-                                    <Table.Row key={team.id} className="hover:bg-gray-50">
-                                        <Table.Cell>{team.name}</Table.Cell>
-                                        <Table.Cell>
-                                            <div className="flex gap-2">
-                                                <Button
-                                                    size="xs"
-                                                    color="info"
-                                                    onClick={() => openEditModal(team)}
-                                                    disabled={draftFinished}
-                                                >
-                                                    <HiPencil />
-                                                </Button>
-                                                <Button
-                                                    size="xs"
-                                                    color="failure"
-                                                    onClick={() => openDeleteModal(team)}
-                                                    disabled={draftFinished}
-                                                >
-                                                    <HiTrash />
-                                                </Button>
-                                            </div>
-                                        </Table.Cell>
-                                    </Table.Row>
-                                ))
-                            ) : (
-                                <Table.Row>
-                                    <Table.Cell colSpan={3} className="text-center text-gray-500">
-                                        No teams found. Add a team to get started.
-                                    </Table.Cell>
-                                </Table.Row>
-                            )}
-                        </Table.Body>
-                    </Table>
-                </Card>
-            </div>
+                <TabItem title="Scoring" icon={HiChartBar}>
+                    {/* Automatic live score updates */}
+                    <LiveScoresPanel />
 
-            {/* Scoring Rules Editor */}
-            <ScoringRulesEditor />
-
-            <div className="mt-6 flex">
-                <Button
-                    as={Link} href="/?tab=draft"
-                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                    color="light"
-                >
-                    <HiHome className="mr-2 size-5" />
-                    Return Home
-                </Button>
-            </div>
+                    {/* Scoring Rules Editor */}
+                    <ScoringRulesEditor />
+                </TabItem>
+            </Tabs>
 
             {/* Add Team Modal - Simplified to only include name field */}
             <Modal show={showAddModal} onClose={() => setShowAddModal(false)}>
@@ -592,10 +605,31 @@ function AdminDashboardContent() {
     );
 }
 
-export default function AdminDashboardPage() {
+function StatCard({
+    icon: Icon,
+    label,
+    value,
+}: {
+    icon: React.ComponentType<{ className?: string }>;
+    label: string;
+    value: React.ReactNode;
+}) {
     return (
-        <PermissionsProvider>
-            <AdminDashboardContent />
-        </PermissionsProvider>
+        <Card>
+            <div className="flex items-center gap-4">
+                <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-[#1a748f]/10 text-[#1a748f]">
+                    <Icon className="size-6" />
+                </div>
+                <div>
+                    <p className="text-sm font-medium text-gray-500">{label}</p>
+                    <div className="text-2xl font-bold text-gray-900">{value}</div>
+                </div>
+            </div>
+        </Card>
     );
+}
+
+// PermissionsProvider, the navbar and the page header come from app/admin/layout.tsx
+export default function AdminDashboardPage() {
+    return <AdminDashboardContent />;
 }

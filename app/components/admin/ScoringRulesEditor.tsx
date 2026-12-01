@@ -237,10 +237,10 @@ const ScoringRulesEditor = observer(() => {
     const isProcessing = saving || recalculating || scoresStore.isLoading;
 
     return (
-        <div className="mb-8">
-            <div className="mb-4 flex items-center justify-between">
+        <Card className="mb-8">
+            <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2 className="text-xl font-semibold">
-                    Scoring System
+                    Scoring Rules
                     {changedCount > 0 && (
                         <span className="ml-2 text-sm font-normal text-blue-600">
                             ({changedCount} rule{changedCount > 1 ? 's' : ''} changed)
@@ -280,20 +280,18 @@ const ScoringRulesEditor = observer(() => {
                 </Alert>
             )}
 
-            <Card>
-                <Tabs
-                    aria-label="Position tabs"
-                    variant="underline"
-                    onActiveTabChange={setActiveTab}
-                >
-                    {positions.map((position, index) => (
-                        <TabItem key={position} active={activeTab === index} title={position}>
-                            {renderPositionRules(position)}
-                        </TabItem>
-                    ))}
-                </Tabs>
-            </Card>
-        </div>
+            <Tabs
+                aria-label="Position tabs"
+                variant="underline"
+                onActiveTabChange={setActiveTab}
+            >
+                {positions.map((position, index) => (
+                    <TabItem key={position} active={activeTab === index} title={position}>
+                        {renderPositionRules(position)}
+                    </TabItem>
+                ))}
+            </Tabs>
+        </Card>
     );
 });
 
